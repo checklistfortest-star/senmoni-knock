@@ -1,0 +1,104 @@
+"use strict";
+const SUBJ={gi:"消化器",icu:"集中治療",cardio:"循環器",resp:"呼吸器",renal:"腎・電解質",id:"感染症",rheum:"膠原病",endo:"内分泌・代謝",hema:"血液",neuro:"神経"};
+const FILT={new:"未回答",due:"今日の復習",wrong:"前回まちがい",unsure:"自信なし",all:"すべて"};
+const CHECK={A:"推奨の本文を確認済み",B:"論文要旨で確認済み",C:"文献の存在のみ確認。推奨文は原典で確認してください"};
+const KEY="senmoni-quiz-v1",DAY=864e5,STEPS=[1,7,30];
+const $=document.getElementById("app");
+let Q=[],byId={},version="",view="home",ses=null,ready=false;
+// savedは論文保存機能（将来）のための領域
+const blank=()=>({schema:1,subj:"all",filt:"new",log:[],card:{},reports:[],saved:{},session:null});
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return valid(s)?{...blank(),...s}:blank()}catch{return blank()}}
+function valid(s){return !!s&&s.schema===1&&Array.isArray(s.log)&&!!s.card&&typeof s.card==="object"&&!Array.isArray(s.card)&&s.log.every(a=>a&&typeof a.id==="string"&&typeof a.ok==="boolean"&&Number.isFinite(a.t))&&Object.values(s.card).every(c=>c&&typeof c.ok==="boolean")}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{alert("記録を保存できませんでした。端末の空き容量を確認してください。");return false}}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date;d.setHours(0,0,0,0);return d.getTime()};
+const addDays=n=>{const d=new Date(today());d.setDate(d.getDate()+n);return d.getTime()};
+const inSubj=(q,s)=>s==="all"||(s==="im"?q.subj.some(x=>x!=="icu"):q.subj.includes(s));
+const isDue=c=>!!c&&c.due!=null&&c.due<=today();
+function inFilt(q,f){const c=S.card[q.id];return f==="all"||(f==="new"&&!c)||(f==="due"&&isDue(c))||(f==="wrong"&&!!c&&!c.ok)||(f==="unsure"&&!!c&&c.unsure)}
+const pick=(s,f)=>Q.filter(q=>inSubj(q,s)&&inFilt(q,f));
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function statusLine(){return ready?`<div class="status ready">オフライン準備完了・${Q.length}問を保存済み</div>`:`<div class="status">${navigator.onLine?"オフライン用に保存しています":"オフライン保存は未確認です"}</div>`}
+function home(){
+  const n=pick(S.subj,S.filt).length,left=S.session&&S.session.ids.filter(i=>byId[i]).length-S.session.i;
+  const chip=(k,l)=>{const c=Q.filter(q=>inSubj(q,k)).length;return `<button class="chip" data-subj="${k}" aria-pressed="${S.subj===k}" ${c?"":"disabled"}>${l}<small>${c||"準備中"}</small></button>`};
+  $.innerHTML=`<h1>専門医ノック</h1>${statusLine()}
+  ${left>0?`<div class="start"><button class="btn ghost" id="resume">前回の続きから（残り${left}問）</button></div>`:""}
+  <h2>科目</h2><div class="wide">${chip("all","全て")}${chip("im","内科")}</div><div class="chips">${Object.entries(SUBJ).map(([k,l])=>chip(k,l)).join("")}</div>
+  <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
+  <div class="start"><button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}問を始める`:"該当する問題はありません"}</button></div>
+  ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}`;
+}
+function start(){const ids=shuffle(pick(S.subj,S.filt)).map(q=>q.id);if(!ids.length)return;S.session={ids,i:0,ok:0,done:0};save();openQ()}
+function openQ(){
+  const s=S.session;while(s.i<s.ids.length&&!byId[s.ids[s.i]])s.i++;
+  if(s.i>=s.ids.length)return finish();
+  ses={q:byId[s.ids[s.i]],sel:null,unsure:false,answered:false,tab:"why",report:false};view="quiz";render(true);
+}
+function answer(){
+  if(ses.sel===null||ses.answered)return;
+  const q=ses.q,ok=ses.sel===q.ans,u=ses.unsure,old=S.card[q.id];let c={ok,unsure:u,step:old?.step??null,due:old?.due??null,n:(old?.n||0)+1};
+  if(!ok||u){c.step=0;c.due=addDays(STEPS[0])}
+  else if(old&&old.due!=null&&isDue(old)){c.step=old.step+1;c.due=c.step<STEPS.length?addDays(STEPS[c.step]):null}
+  S.card[q.id]=c;S.log.push({id:q.id,ok,unsure:u,sel:ses.sel,t:Date.now()});S.session.done++;if(ok)S.session.ok++;S.session.i++;
+  ses.answered=true;ses.card=c;save();render(true);
+}
+function link(u,label="原典を開く"){return /^https:\/\//.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`:""}
+function panel(q){
+  if(ses.tab==="why")return `<p>${esc(q.why)}</p><div class="point">${esc(q.point)}</div><h3>臨床での注意</h3><p>${esc(q.care)}</p>`;
+  if(ses.tab==="ev")return `${q.guides.length?`<h3>ガイドライン</h3>${q.guides.map(g=>`<div class="src"><h4>${esc(g.name)}（${g.year}）</h4><p>${esc(g.rec)}</p>${g.strength?`<p class="sub">${esc(g.strength)}</p>`:""}<p class="check ${g.check}">${CHECK[g.check]}</p>${link(g.url)}</div>`).join("")}`:`<p class="sub">この問題では、確認できた主要論文を根拠にしています。対応するガイドラインの推奨は未照合です。</p>`}
+   ${q.papers.length?`<h3>主な論文</h3>${q.papers.map(p=>`<div class="src"><h4>${esc(p.cite)}</h4><dl><dt>研究</dt><dd>${esc(p.design)}</dd><dt>対象</dt><dd>${esc(p.pop)}</dd>${p.comp!=="—"?`<dt>比較</dt><dd>${esc(p.comp)}</dd>`:""}<dt>結果</dt><dd>${esc(p.result)}</dd><dt>限界</dt><dd>${esc(p.limit)}</dd></dl>${link(p.url)}</div>`).join("")}`:""}`;
+  return q.latest.length?`<div class="latest">試験では「解説」の答えを基本にしてください。以下は、根拠のガイドラインより新しい、または位置づけが定まっていない情報です。</div>${q.latest.map(l=>`<div class="src"><h4>${esc(l.cite)}</h4><p class="sub">${esc(l.kind)}</p><p>${esc(l.text)}</p><p><b>どう考えるか：</b>${esc(l.impact)}</p>${link(l.url)}</div>`).join("")}`:`<p>今回の検索範囲では、この問題の答えを変えうる主要な新しい研究は見つかりませんでした。</p>`;
+}
+function quiz(){
+  const {q}=ses,s=S.session,a=ses.answered,num=a?s.i:s.i+1;
+  const opts=q.opts.map((o,i)=>{const L="abcde"[i];
+    if(!a)return `<button class="opt" data-opt="${i}" aria-pressed="${ses.sel===i}"><b>${L}</b><span>${esc(o)}</span></button>`;
+    const ok=i===q.ans,ng=i===ses.sel&&!ok;return `<div class="opt ${ok?"ok":ng?"ng":""}"><b>${L}</b><span>${esc(o)}${ok||ng?`<span class="mark">${ok?"正解":"あなたの解答"}</span>`:""}<span>${esc(q.notes[i])}</span></span></div>`}).join("");
+  const right=ses.sel===q.ans,due=ses.card?.due;
+  $.innerHTML=`<div class="top"><button class="link" id="quit">中断する</button><span class="sub">${num} / ${s.ids.length}</span></div><div class="prog"><i style="width:${num/s.ids.length*100}%"></i></div>
+  ${a?`<div role="status"><p class="verdict ${right?"ok":"ng"}">${right?"正解":"不正解"}（正答 ${"abcde"[q.ans]}）</p><p class="sub">${due!=null?`次の復習は${new Date(due).toLocaleDateString("ja-JP",{month:"long",day:"numeric"})}`:"復習の予定なし"}</p></div>`:""}
+  <p class="meta">${q.subj.map(x=>SUBJ[x]).join("・")}｜${esc(q.diff)}</p>${a?`<h1 style="font-size:20px;margin-bottom:8px">${esc(q.title)}</h1>`:""}
+  <p class="stem">${esc(q.stem)}</p><p class="ask">${esc(q.ask)}</p>${opts}
+  ${a?`<div class="tabs" role="tablist">${[["why","解説"],["ev","根拠"],["new",`最新研究${q.latest.length?` ${q.latest.length}`:""}`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${ses.tab===k}">${l}</button>`).join("")}</div><section role="tabpanel">${panel(q)}</section>
+  <p class="check" style="margin-top:24px">${q.verified?`検証日 ${esc(q.verified.date)}・別のAIによる解答と出典の照合済み`:"検証中の問題です"}</p>
+  ${ses.report==="sent"?`<p class="sub" role="status">指摘を保存しました。「記録」から書き出せます。</p>`:ses.report?`<label for="rep">気になった点</label><textarea id="rep"></textarea><button class="btn ghost" id="send">指摘を保存する</button>`:`<button class="link" id="report">この問題の疑問点を記録する</button>`}`:""}
+  <div class="bar"><div>${a?`<button class="btn" id="next">${s.i<s.ids.length?"次の問題へ":"結果を見る"}</button>`:`<label class="unsure"><input type="checkbox" id="unsure" ${ses.unsure?"checked":""}>自信がない</label><button class="btn" id="answer" ${ses.sel===null?"disabled":""}>解答する</button>`}</div></div>`;
+}
+function finish(){const s=S.session;S.session=null;save();view="done";ses=null;$.innerHTML="";render(true,s)}
+function done(s){const d=pick("all","due").length;$.innerHTML=`<h1>お疲れさまでした</h1><h2>${s.done}問中 ${s.ok}問正解</h2><p>間違えた問題と自信のない問題は、翌日、1週間後、1か月後に復習へ出ます。</p>${d?`<p class="sub">今日の復習が${d}問あります。</p>`:""}<button class="btn start" id="tohome">演習に戻る</button>`}
+function logView(){
+  const rows=["all","im",...Object.keys(SUBJ)].map(k=>{const l=S.log.filter(a=>byId[a.id]&&inSubj(byId[a.id],k)),n=l.length,seen=new Set(l.map(a=>a.id)).size,t=Q.filter(q=>inSubj(q,k)).length;return t?`<tr><td>${k==="all"?"全て":k==="im"?"内科":SUBJ[k]}</td><td>${seen}/${t}</td><td>${n?Math.round(l.filter(a=>a.ok).length/n*100)+"%":"–"}</td></tr>`:""}).join("");
+  $.innerHTML=`<h1>記録</h1><p class="sub">のべ${S.log.length}回解答</p><table><thead><tr><th>科目</th><th>解いた問題</th><th>正答率</th></tr></thead><tbody>${rows}</tbody></table>
+  <h2>バックアップ</h2><p>記録はこの端末だけに保存されます。機種変更の前に書き出してください。</p><div class="row"><button class="btn ghost" id="export">記録を書き出す</button><button class="btn ghost" id="import">記録を読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  ${S.reports.length?`<h2>記録した疑問点</h2><ul>${S.reports.map(r=>`<li>${esc(byId[r.id]?.title||r.id)}：${esc(r.text)}</li>`).join("")}</ul>`:""}`;
+}
+function about(){$.innerHTML=`<h1>使い方</h1>
+  <h2>ホーム画面への追加</h2><p>iPhoneではSafariの共有ボタンから「ホーム画面に追加」を選びます。Androidではブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。</p>
+  <h2>飛行機の中で使う前に</h2><ol><li>ネットにつながる場所で、ホーム画面のアイコンから開きます。</li><li>「オフライン準備完了」と出ていることを確認します。</li><li>機内モードで一度開けるか試すと確実です。</li></ol>${statusLine()}
+  <h2>根拠の表示</h2><ul>${Object.values(CHECK).map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h2>ご注意</h2><p>AIが作成したオリジナル問題で、過去問ではありません。別のAIでも検証していますが、誤りが残る可能性があります。診療の判断や最終確認には、最新の国内ガイドラインと添付文書を使ってください。</p><p class="sub">問題データ ${esc(version)}</p>`}
+function render(top,arg){
+  document.body.classList.toggle("quiz",view==="quiz");document.body.classList.toggle("offline",!navigator.onLine);
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  ({home,quiz,log:logView,about,done})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
+}
+function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`senmoni-knock-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
+async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],session:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.view){view=d.view;render(true)}else if(d.subj){S.subj=d.subj;save();render()}else if(d.filt){S.filt=d.filt;save();render()}
+  else if(d.opt){ses.sel=+d.opt;document.querySelectorAll("[data-opt]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("answer").disabled=false}
+  else if(d.tab){ses.tab=d.tab;const y=scrollY;render();scrollTo(0,y)}
+  else({go:start,resume:openQ,answer,next:openQ,quit(){view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
+});
+document.addEventListener("change",e=>{if(e.target.id==="unsure")ses.unsure=e.target.checked;if(e.target.id==="file"&&e.target.files[0])importData(e.target.files[0])});
+for(const ev of["online","offline"])addEventListener(ev,()=>document.body.classList.toggle("offline",!navigator.onLine));
+async function checkReady(){try{const c=await caches.match("questions.json"),h=await caches.match("index.html"),j=await caches.match("app.js");ready=!!(c&&h&&j&&navigator.serviceWorker.controller)}catch{ready=false}if(view==="home"||view==="about")render()}
+(async()=>{
+  try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
+  catch{$.innerHTML=`<p class="loading">問題を読み込めませんでした。ネットに接続して、もう一度開いてください。</p>`;return}
+  if("serviceWorker"in navigator){navigator.serviceWorker.addEventListener("controllerchange",checkReady);try{await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready}catch{}checkReady();navigator.storage?.persist?.()}
+})();
