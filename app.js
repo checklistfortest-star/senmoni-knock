@@ -2,6 +2,10 @@
 const SUBJ={gi:"消化器",icu:"集中治療",cardio:"循環器",resp:"呼吸器",renal:"腎・電解質",id:"感染症",rheum:"膠原病",endo:"内分泌・代謝",hema:"血液",neuro:"神経"};
 const FILT={new:"未回答",due:"今日の復習",wrong:"前回まちがい",unsure:"自信なし",all:"すべて"};
 const CHECK={A:"推奨の本文を確認済み",B:"論文要旨で確認済み",C:"文献の存在のみ確認。推奨文は原典で確認してください"};
+// 外部サイトへのリンク。教材の文章や図は転載しない（VentLoop利用規約 第7条）
+const VENT="https://vent.nodefield.jp",VENT_LINKS=[
+  ["シミュレーターで練習する",[["/learn/basic-tutorial","画面の使い方","約12分・入門。最初に"],["/learn/basic-intubation","挿管直後の確認と初期設定","約15分・入門"],["/learn/basic-tube-position","挿管後の換気の確認","約8分・標準"],["/learn/basic-settings","VCとPCの違い","約15分・入門"]]],
+  ["教科書で調べる",[["/reference/waveforms","波形の読み方","第1章"],["/reference/ventilation","一回換気量・呼吸回数とCO₂","第2章"],["/reference/oxygenation","FiO₂とPEEPの調整","第3章"],["/reference/lung-protection","肺保護換気と駆動圧","第4章"],["/reference/asynchrony","人工呼吸器との非同調","第5章"],["/reference/weaning","離脱と抜管","第6章"],["/reference","第7章以降を含む目次","PVループ、経肺圧、リクルートメント、画像"],["/glossary","用語集","略語や用語の意味を調べる"]]]];
 const KEY="senmoni-quiz-v1",DAY=864e5,STEPS=[1,7,30];
 const $=document.getElementById("app");
 let Q=[],byId={},version="",view="home",ses=null,ready=false;
@@ -29,8 +33,13 @@ function home(){
   <h2>科目</h2><div class="wide">${chip("all","全て")}${chip("im","内科")}</div><div class="chips">${Object.entries(SUBJ).map(([k,l])=>chip(k,l)).join("")}</div>
   <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
   <div class="start"><button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}問を始める`:"該当する問題はありません"}</button></div>
-  ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}`;
+  ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}
+  <h2>手を動かして学ぶ</h2><button class="opt go" data-view="vent"><span>人工呼吸器の設定<span class="sub">無料のシミュレーターと教科書（外部サイト）</span></span></button>`;
 }
+function vent(){$.innerHTML=`<div class="top"><button class="link" data-view="home">演習に戻る</button></div><h1>人工呼吸器の設定</h1>
+  <p class="sub">外部サイト「VentLoop」の無料範囲を開きます。ネット接続が必要です。</p><p class="latest off">いまはオフラインです。接続すると開けます。</p>
+  ${VENT_LINKS.map(([h,l])=>`<h2>${h}</h2>${l.map(([u,t,d])=>`<a class="opt go" href="${VENT+u}" target="_blank" rel="noopener noreferrer"><span>${t}<span class="sub">${d}</span></span></a>`).join("")}`).join("")}
+  <h2>使う前に</h2><p>仮想症例で学ぶ教育用の教材です。実際の患者さんの設定は、ガイドライン、施設の手順、患者さんの状態に沿って決めてください。</p><p class="sub">VentLoopの学習記録は、専門医ノックの記録には入りません。無料の範囲は2026年12月15日に確認しました。今後変わることがあります。</p>`}
 function start(){const ids=shuffle(pick(S.subj,S.filt)).map(q=>q.id);if(!ids.length)return;S.session={ids,i:0,ok:0,done:0};save();openQ()}
 function openQ(){
   const s=S.session;while(s.i<s.ids.length&&!byId[s.ids[s.i]])s.i++;
@@ -82,8 +91,8 @@ function about(){$.innerHTML=`<h1>使い方</h1>
   <h2>ご注意</h2><p>AIが作成したオリジナル問題で、過去問ではありません。別のAIでも検証していますが、誤りが残る可能性があります。診療の判断や最終確認には、最新の国内ガイドラインと添付文書を使ってください。</p><p class="sub">問題データ ${esc(version)}</p>`}
 function render(top,arg){
   document.body.classList.toggle("quiz",view==="quiz");document.body.classList.toggle("offline",!navigator.onLine);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  ({home,quiz,log:logView,about,done})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  ({home,quiz,log:logView,about,done,vent})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
 function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`senmoni-knock-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
 async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],session:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
