@@ -95,7 +95,9 @@ function about(){$.innerHTML=`<h1>使い方</h1>
   <h2>飛行機の中で使う前に</h2><ol><li>ネットにつながる場所で、ホーム画面のアイコンから開きます。</li><li>「オフライン準備完了」と出ていることを確認します。</li><li>機内モードで一度開けるか試すと確実です。</li></ol>${statusLine()}
   <h2>根拠の表示</h2><ul>${Object.values(CHECK).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>ご注意</h2><p>AIが作成したオリジナル問題で、過去問ではありません。別のAIでも検証していますが、誤りが残る可能性があります。診療の判断や最終確認には、最新の国内ガイドラインと添付文書を使ってください。</p><p class="sub">問題データ ${esc(version)}</p>`}
-function render(top,arg){
+// 新しい版を取り込んだら読み直す。演習中は中断せず、演習を離れたときに行う。
+let stale=false;function refresh(){if(stale&&view!=="quiz"){stale=false;location.reload();return true}}
+function render(top,arg){if(refresh())return;
   document.body.classList.toggle("quiz",view==="quiz");document.body.classList.toggle("offline",!navigator.onLine);
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   ({home,quiz,log:logView,about,done,vent,papers})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
@@ -115,5 +117,8 @@ async function checkReady(){try{const c=await caches.match("questions.json"),h=a
 (async()=>{
   try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;P=d.papers||[];version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
   catch{$.innerHTML=`<p class="loading">問題を読み込めませんでした。ネットに接続して、もう一度開いてください。</p>`;return}
-  if("serviceWorker"in navigator){navigator.serviceWorker.addEventListener("controllerchange",checkReady);try{await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready}catch{}checkReady();navigator.storage?.persist?.()}
+  if("serviceWorker"in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller;
+    sw.addEventListener("controllerchange",()=>{if(had){stale=true;refresh()}had=true;checkReady()});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sw.getRegistration().then(r=>r?.update()).catch(()=>{})});
+    try{await sw.register("sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready}catch{}checkReady();navigator.storage?.persist?.()}
 })();
