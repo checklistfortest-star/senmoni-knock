@@ -1,6 +1,6 @@
 "use strict";
 const SUBJ={gi:"消化器",icu:"集中治療",cardio:"循環器",resp:"呼吸器",renal:"腎・電解質",id:"感染症",rheum:"膠原病",endo:"内分泌・代謝",hema:"血液",neuro:"神経"};
-const FILT={new:"未回答",due:"今日の復習",wrong:"前回まちがい",unsure:"自信なし",all:"すべて"};
+const FILT={new:"未回答",due:"今日の復習",wrong:"前回まちがい",unsure:"自信なし",img:"画像問題",all:"すべて"};
 const CHECK={A:"推奨の本文を確認済み",B:"論文要旨で確認済み",C:"文献の存在のみ確認。推奨文は原典で確認してください"};
 // 外部サイトへのリンク。教材の文章や図は転載しない（VentLoop利用規約 第7条）
 const VENT="https://vent.nodefield.jp",VENT_LINKS=[
@@ -20,7 +20,7 @@ const today=()=>{const d=new Date;d.setHours(0,0,0,0);return d.getTime()};
 const addDays=n=>{const d=new Date(today());d.setDate(d.getDate()+n);return d.getTime()};
 const inSubj=(q,s)=>s==="all"||(s==="im"?q.subj.some(x=>x!=="icu"):q.subj.includes(s));
 const isDue=c=>!!c&&c.due!=null&&c.due<=today();
-function inFilt(q,f){const c=S.card[q.id];return f==="all"||(f==="new"&&!c)||(f==="due"&&isDue(c))||(f==="wrong"&&!!c&&!c.ok)||(f==="unsure"&&!!c&&c.unsure)}
+function inFilt(q,f){const c=S.card[q.id];return f==="all"||(f==="img"&&!!q.img)||(f==="new"&&!c)||(f==="due"&&isDue(c))||(f==="wrong"&&!!c&&!c.ok)||(f==="unsure"&&!!c&&c.unsure)}
 const pick=(s,f)=>Q.filter(q=>inSubj(q,s)&&inFilt(q,f));
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -64,9 +64,12 @@ function link(u,label="原典を開く"){return /^https:\/\//.test(u||"")?`<a hr
 function panel(q){
   if(ses.tab==="why")return `<p>${esc(q.why)}</p><div class="point">${esc(q.point)}</div><h3>臨床での注意</h3><p>${esc(q.care)}</p>`;
   if(ses.tab==="ev")return `${q.guides.length?`<h3>ガイドライン</h3>${q.guides.map(g=>`<div class="src"><h4>${esc(g.name)}（${g.year}）</h4><p>${esc(g.rec)}</p>${g.strength?`<p class="sub">${esc(g.strength)}</p>`:""}<p class="check ${g.check}">${CHECK[g.check]}</p>${link(g.url)}</div>`).join("")}`:`<p class="sub">この問題では、確認できた主要論文を根拠にしています。対応するガイドラインの推奨は未照合です。</p>`}
-   ${q.papers.length?`<h3>主な論文</h3>${q.papers.map(p=>`<div class="src"><h4>${esc(p.cite)}</h4><dl><dt>研究</dt><dd>${esc(p.design)}</dd><dt>対象</dt><dd>${esc(p.pop)}</dd>${p.comp!=="—"?`<dt>比較</dt><dd>${esc(p.comp)}</dd>`:""}<dt>結果</dt><dd>${esc(p.result)}</dd><dt>限界</dt><dd>${esc(p.limit)}</dd></dl>${link(p.url)}</div>`).join("")}`:""}`;
+   ${q.papers.length?`<h3>主な論文</h3>${q.papers.map(p=>`<div class="src"><h4>${esc(p.cite)}</h4><dl><dt>研究</dt><dd>${esc(p.design)}</dd><dt>対象</dt><dd>${esc(p.pop)}</dd>${p.comp!=="—"?`<dt>比較</dt><dd>${esc(p.comp)}</dd>`:""}<dt>結果</dt><dd>${esc(p.result)}</dd><dt>限界</dt><dd>${esc(p.limit)}</dd></dl>${link(p.url)}</div>`).join("")}`:""}${q.books?.length?`<h3>参考書籍</h3>${q.books.map(b=>`<div class="src"><h4>${esc(b.cite)}</h4><p>${esc(b.text)}</p></div>`).join("")}<p class="sub">要点だけを自分の言葉でまとめています。本文と図は、お手元の書籍をご覧ください。</p>`:""}`;
   return q.latest.length?`<div class="latest">試験では「解説」の答えを基本にしてください。以下は、根拠のガイドラインより新しい、または位置づけが定まっていない情報です。</div>${q.latest.map(l=>`<div class="src"><h4>${esc(l.cite)}</h4><p class="sub">${esc(l.kind)}</p><p>${esc(l.text)}</p><p><b>どう考えるか：</b>${esc(l.impact)}</p>${link(l.url)}</div>`).join("")}`:`<p>今回の検索範囲では、この問題の答えを変えうる主要な新しい研究は見つかりませんでした。</p>`;
 }
+// 画像。出典と診断名は、答えが分からないように解答後に出す
+function figure(m,a){return m?`<figure><button class="pic" id="zoom" aria-label="画像を拡大する"><img src="${esc(m.src)}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"></button><figcaption>${esc(m.alt)}<span>タップで拡大</span></figcaption>${a?`<div class="read"><h3>画像の読み方</h3><p>${esc(m.read)}</p><p class="sub">${m.credit?`画像：${esc(m.credit)}（${link(m.lic,esc(m.licname))}）。${esc(m.mod)}。${link(m.url,"出典を開く")}<br>問題文の症例は創作で、画像の患者さんとは別です。`:"画像：このアプリ用に、肺と気道の計算モデルから作図。実在の機種の画面や患者さんの記録ではありません。"}</p></div>`:""}</figure>`:""}
+function zoom(){const m=ses?.q.img;if(!m)return;const d=document.createElement("dialog");d.className="zoom";d.innerHTML=`<button class="btn ghost" autofocus>閉じる</button><div><img src="${esc(m.src)}" alt="${esc(m.alt)}"></div>`;d.addEventListener("close",()=>d.remove());d.querySelector("button").onclick=()=>d.close();d.querySelector("img").onclick=e=>e.target.classList.toggle("big");document.body.append(d);d.showModal()}
 function quiz(){
   const {q}=ses,s=S.session,a=ses.answered,num=a?s.i:s.i+1;
   const opts=q.opts.map((o,i)=>{const L="abcde"[i];
@@ -76,7 +79,7 @@ function quiz(){
   $.innerHTML=`<div class="top"><button class="link" id="quit">中断する</button><span class="sub">${num} / ${s.ids.length}</span></div><div class="prog"><i style="width:${num/s.ids.length*100}%"></i></div>
   ${a?`<div role="status"><p class="verdict ${right?"ok":"ng"}">${right?"正解":"不正解"}（正答 ${"abcde"[q.ans]}）</p><p class="sub">${due!=null?`次の復習は${new Date(due).toLocaleDateString("ja-JP",{month:"long",day:"numeric"})}`:"復習の予定なし"}</p></div>`:""}
   <p class="meta">${q.subj.map(x=>SUBJ[x]).join("・")}｜${esc(q.diff)}</p>${a?`<h1 style="font-size:20px;margin-bottom:8px">${esc(q.title)}</h1>`:""}
-  <p class="stem">${esc(q.stem)}</p><p class="ask">${esc(q.ask)}</p>${opts}
+  <p class="stem">${esc(q.stem)}</p>${figure(q.img,a)}<p class="ask">${esc(q.ask)}</p>${opts}
   ${a?`<div class="tabs" role="tablist">${[["why","解説"],["ev","根拠"],["new",`最新研究${q.latest.length?` ${q.latest.length}`:""}`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${ses.tab===k}">${l}</button>`).join("")}</div><section role="tabpanel">${panel(q)}</section>
   <p class="check" style="margin-top:24px">${q.verified?`検証日 ${esc(q.verified.date)}・別のAIによる解答と出典の照合済み`:"検証中の問題です"}</p>
   ${ses.report==="sent"?`<p class="sub" role="status">指摘を保存しました。「記録」から書き出せます。</p>`:ses.report?`<label for="rep">気になった点</label><textarea id="rep"></textarea><button class="btn ghost" id="send">指摘を保存する</button>`:`<button class="link" id="report">この問題の疑問点を記録する</button>`}`:""}
@@ -94,6 +97,7 @@ function about(){$.innerHTML=`<h1>使い方</h1>
   <h2>ホーム画面への追加</h2><p>iPhoneではSafariの共有ボタンから「ホーム画面に追加」を選びます。Androidではブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。</p>
   <h2>飛行機の中で使う前に</h2><ol><li>ネットにつながる場所で、ホーム画面のアイコンから開きます。</li><li>「オフライン準備完了」と出ていることを確認します。</li><li>機内モードで一度開けるか試すと確実です。</li></ol>${statusLine()}
   <h2>根拠の表示</h2><ul>${Object.values(CHECK).map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h2>画像について</h2><p>内視鏡、CT、X線の画像は、再利用が許可された論文（CC BY）から引用し、出典を各問題に示しています。人工呼吸器の画面は、このアプリ用の作図です。</p>
   <h2>ご注意</h2><p>AIが作成したオリジナル問題で、過去問ではありません。別のAIでも検証していますが、誤りが残る可能性があります。診療の判断や最終確認には、最新の国内ガイドラインと添付文書を使ってください。</p><p class="sub">問題データ ${esc(version)}</p>`}
 // 新しい版を取り込んだら読み直す。演習中は中断せず、演習を離れたときに行う。
 let stale=false;function refresh(){if(stale&&view!=="quiz"){stale=false;location.reload();return true}}
@@ -109,7 +113,7 @@ document.addEventListener("click",e=>{
   if(d.view){view=d.view;render(true)}else if(d.subj){S.subj=d.subj;save();render()}else if(d.filt){S.filt=d.filt;save();render()}
   else if(d.opt){ses.sel=+d.opt;document.querySelectorAll("[data-opt]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("answer").disabled=false}
   else if(d.tab){ses.tab=d.tab;const y=scrollY;render();scrollTo(0,y)}
-  else({go:start,resume:openQ,answer,next:openQ,quit(){view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
+  else({zoom,go:start,resume:openQ,answer,next:openQ,quit(){view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
 });
 document.addEventListener("change",e=>{if(e.target.id==="unsure")ses.unsure=e.target.checked;if(e.target.id==="file"&&e.target.files[0])importData(e.target.files[0])});
 for(const ev of["online","offline"])addEventListener(ev,()=>document.body.classList.toggle("offline",!navigator.onLine));
