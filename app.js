@@ -28,7 +28,7 @@ function statusLine(){return ready?`<div class="status ready">オフライン準
 function home(){
   const n=pick(S.subj,S.filt).length,left=S.session&&S.session.ids.filter(i=>byId[i]).length-S.session.i;
   const chip=(k,l)=>{const c=Q.filter(q=>inSubj(q,k)).length;return `<button class="chip" data-subj="${k}" aria-pressed="${S.subj===k}" ${c?"":"disabled"}>${l}<small>${c||"準備中"}</small></button>`};
-  $.innerHTML=`<h1>専門医ノック</h1>${statusLine()}
+  $.innerHTML=`<h1>試験勉強</h1>${statusLine()}
   ${left>0?`<div class="start"><button class="btn ghost" id="resume">前回の続きから（残り${left}問）</button></div>`:""}
   <h2>科目</h2><div class="wide">${chip("all","全て")}${chip("im","内科")}</div><div class="chips">${Object.entries(SUBJ).map(([k,l])=>chip(k,l)).join("")}</div>
   <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
@@ -39,7 +39,7 @@ function home(){
 function vent(){$.innerHTML=`<div class="top"><button class="link" data-view="home">演習に戻る</button></div><h1>人工呼吸器の設定</h1>
   <p class="sub">外部サイト「VentLoop」の無料範囲を開きます。ネット接続が必要です。</p><p class="latest off">いまはオフラインです。接続すると開けます。</p>
   ${VENT_LINKS.map(([h,l])=>`<h2>${h}</h2>${l.map(([u,t,d])=>`<a class="opt go" href="${VENT+u}" target="_blank" rel="noopener noreferrer"><span>${t}<span class="sub">${d}</span></span></a>`).join("")}`).join("")}
-  <h2>使う前に</h2><p>仮想症例で学ぶ教育用の教材です。実際の患者さんの設定は、ガイドライン、施設の手順、患者さんの状態に沿って決めてください。</p><p class="sub">VentLoopの学習記録は、専門医ノックの記録には入りません。無料の範囲は2026年12月15日に確認しました。今後変わることがあります。</p>`}
+  <h2>使う前に</h2><p>仮想症例で学ぶ教育用の教材です。実際の患者さんの設定は、ガイドライン、施設の手順、患者さんの状態に沿って決めてください。</p><p class="sub">VentLoopの学習記録は、試験勉強の記録には入りません。無料の範囲は2026年12月15日に確認しました。今後変わることがあります。</p>`}
 function start(){const ids=shuffle(pick(S.subj,S.filt)).map(q=>q.id);if(!ids.length)return;S.session={ids,i:0,ok:0,done:0};save();openQ()}
 function openQ(){
   const s=S.session;while(s.i<s.ids.length&&!byId[s.ids[s.i]])s.i++;
@@ -94,7 +94,7 @@ function render(top,arg){
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   ({home,quiz,log:logView,about,done,vent})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
-function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`senmoni-knock-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
+function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`shiken-benkyo-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
 async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],session:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
