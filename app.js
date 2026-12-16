@@ -81,7 +81,7 @@ function quiz(){
   <p class="meta">${q.subj.map(x=>SUBJ[x]).join("・")}｜${esc(q.diff)}</p>${a?`<h1 style="font-size:20px;margin-bottom:8px">${esc(q.title)}</h1>`:""}
   <p class="stem">${esc(q.stem)}</p>${figure(q.img,a)}<p class="ask">${esc(q.ask)}</p>${opts}
   ${a?`<div class="tabs" role="tablist">${[["why","解説"],["ev","根拠"],["new",`最新研究${q.latest.length?` ${q.latest.length}`:""}`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${ses.tab===k}">${l}</button>`).join("")}</div><section role="tabpanel">${panel(q)}</section>
-  <p class="check" style="margin-top:24px">${q.verified?`検証日 ${esc(q.verified.date)}・別のAIによる解答と出典の照合済み`:"検証中の問題です"}</p>
+  <p class="check" style="margin-top:24px">${q.verified?`検証日 ${esc(q.verified.date)}・3つのレベル（研修医・専門医・教授）のAIによる解答と、引用文献の照合済み`:"検証中の問題です"}</p>
   ${ses.report==="sent"?`<p class="sub" role="status">指摘を保存しました。「記録」から書き出せます。</p>`:ses.report?`<label for="rep">気になった点</label><textarea id="rep"></textarea><button class="btn ghost" id="send">指摘を保存する</button>`:`<button class="link" id="report">この問題の疑問点を記録する</button>`}`:""}
   <div class="bar"><div>${a?`<button class="btn" id="next">${s.i<s.ids.length?"次の問題へ":"結果を見る"}</button>`:`<label class="unsure"><input type="checkbox" id="unsure" ${ses.unsure?"checked":""}>自信がない</label><button class="btn" id="answer" ${ses.sel===null?"disabled":""}>解答する</button>`}</div></div>`;
 }
