@@ -92,7 +92,7 @@ function done(s){const d=pick("all","due").length;$.innerHTML=`<h1>お疲れさ�
 function logView(){
   const rows=["all","im",...Object.keys(SUBJ)].map(k=>{const l=S.log.filter(a=>byId[a.id]&&inSubj(byId[a.id],k)),n=l.length,seen=new Set(l.map(a=>a.id)).size,t=Q.filter(q=>inSubj(q,k)).length;return t?`<tr><td>${k==="all"?"全て":k==="im"?"内科":SUBJ[k]}</td><td>${seen}/${t}</td><td>${n?Math.round(l.filter(a=>a.ok).length/n*100)+"%":"–"}</td></tr>`:""}).join("");
   $.innerHTML=`<h1>記録</h1><p class="sub">のべ${S.log.length}回解答</p><table><thead><tr><th>科目</th><th>解いた問題</th><th>正答率</th></tr></thead><tbody>${rows}</tbody></table>
-  ${S.simlog.length?`<h2>症例シミュレーション</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${C.map(c=>{const l=S.simlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.title)}</td><td>${l.length}</td><td>${({icu:"救命",shock:"ショックが残る"})[l.at(-1).end]||"救命できず"}</td></tr>`:""}).join("")}</tbody></table>`:""}
+  ${S.simlog.length?`<h2>症例シミュレーション</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${C.map(c=>{const l=S.simlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.title)}</td><td>${l.length}</td><td>${esc(endOf(c,l.at(-1).end)[2])}</td></tr>`:""}).join("")}</tbody></table>`:""}
   <h2>バックアップ</h2><p>記録はこの端末だけに保存されます。機種変更の前に書き出してください。</p><div class="row"><button class="btn ghost" id="export">記録を書き出す</button><button class="btn ghost" id="import">記録を読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   ${S.reports.length?`<h2>記録した疑問点</h2><ul>${S.reports.map(r=>`<li>${esc(byId[r.id]?.title||r.id)}：${esc(r.text)}</li>`).join("")}</ul>`:""}`;
 }

@@ -1,6 +1,6 @@
 "use strict";
 // 症例シミュレーション。経過は「指示の履歴」から毎回計算し直すので、途中で閉じても続きから再開できる（乱数は使わない）
-const MAXSEL=4,SIMCAT=["問診","身体診察","検査","処置","薬と輸血","連絡"];
+const MAXSEL=4;
 let C=[],sim=null;
 const clock=(c,t)=>{const a=(c.clock+t)%1440;return `${String(Math.floor(a/60)).padStart(2,"0")}:${String(a%60).padStart(2,"0")}`};
 const cap=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -51,7 +51,7 @@ const RULES={"sim-001":{
       if(s.t<f.call+20)return`内視鏡チームは到着前。あと${f.call+20-s.t}分ほどかかる。`;
       if(v.sbp<(id==="egd"?80:70)||!(f.cryst||f.alb||f.rbc))return"内視鏡医「この循環のままでは危険です。先に立て直しましょう」";
     }
-    if(id==="icu"&&!f.stop)return"集中治療医「出血が続いています。止血を優先しましょう」";
+    if(id==="icu"&&!f.stop)return`集中治療医「出血が続いています（収縮期血圧 ${v.sbp} mmHg）。止血を優先しましょう」`;
     return"";
   },
   // 始めた時点の変化と一言
@@ -103,6 +103,15 @@ const RULES={"sim-001":{
   // 上級医のヒントを出す条件。trueなら済んでいる
   ok(s,k){const f=s.f,d=s.did,v=this.vit(s);return({mon:f.mon,iv:d.iv!=null,asp:!f.asp||f.tube,vol:f.cryst||f.alb||f.rbc,rbc:f.rbc,call:f.call,stop:f.stop||!f.scope||v.sbp<70,low:v.sbp>=80,airway:f.tube||!f.reb,
     cause:["hx_alc","ex_skin","ex_abd","us","ct_abd"].some(i=>s.seen[i]!=null),vaso:f.oct||f.vp,abx:d.abx!=null,xmatch:d.xmatch!=null,egd:f.stop||f.scope||!f.call||s.t<f.call+20,end:!f.stop})[k]},
+  sum(s){const v=this.vit(s);return `終了時 血圧${v.sbp}/${v.dbp} mmHg、Hb ${v.hb.toFixed(1)} g/dL`},
+  afterh:s=>s.f.stop?"止血のあとに考えること":"止血できた場合に考えること",
+  mark(s,k,x){const f=s.f;
+    if(x.t==null)return k.key==="stop"&&!f.scope?"skip":(k.key==="egd"&&f.asp&&(x.label+="（誤嚥のため中断）"),"");
+    if(k.key==="airway"){if(f.unsafe)x.label+="（時期は「危険だったこと」を参照）";return f.asp?"late":""}
+    if((k.key==="abx"||k.key==="vaso")&&f.scope&&x.t>=f.scope){x.label+="（内視鏡のあとになった）";return"late"}
+    if(k.key==="egd"&&f.egbp<90){x.label+="（循環の支えが不十分）";return"late"}
+    return""},
+  skip:(s,id)=>id==="cv"&&s.f.stop&&s.first[id]>=s.f.stop,
   // 入室時に残った問題
   rest(s){const v=this.vit(s),o=[];if(v.sbp<90)o.push(`収縮期血圧が${v.sbp} mmHgと低い`);if(v.hr>130)o.push(`脈拍が${v.hr}/分と速い`);if(v.hb<7)o.push(`Hbが${v.hb.toFixed(1)} g/dLと低い`);return o},
   // 結末に響いたこと
@@ -122,6 +131,156 @@ const RULES={"sim-001":{
     if(f.over)add("bad","over",f.over.toFixed(1));else if(f.more!=null)add("mix","more","","",f.more);else if(f.stop&&v.hb>10)add("mix","high",v.hb.toFixed(1));
     const t=s.first?.ct_abd;if(t!=null)add(...(f.stop&&t>=f.stop?["ok","ct_ok"]:f.ctbp<90?["bad","ct_bad"]:["mix","ct_mix"]),"","",t);
     return o},
+}
+,"sim-002":{
+  init:()=>({m:58,vol:3719,ad:0,sw:10,bo:[],lac:1.4}),
+  // β遮断薬を内服しており、アドレナリンの効きが落ちている。グルカゴンでいくらか戻る
+  eff(s){return s.ad*(s.f.gluc!=null&&s.t>=s.f.gluc+5?.85:.45)},
+  vit(s){
+    const f=s.f,a=this.eff(s);
+    const vq=s.vol>4900?4900+(s.vol-4900)*.25:s.vol;
+    const sbp=Math.round(cap(125-(4800-vq)*.026-s.m*.36+a*.62+(f.nad?11:0)+(f.legs&&!f.up?5:0)-(f.up?20:0),20,200));
+    const hr=Math.round(cap(86+s.m*.40+a*.30-15+(f.up?6:0)+(f.ivb!=null&&s.t-f.ivb<=3?60:0),45,180));
+    const sp=Math.round(cap(97-s.m*.55*.22-s.sw*.16-((f.fl||0)>=3000?5:(f.fl||0)>=2000?2:0)+(f.o2?5:0)+(f.tube?7:0),45,99));
+    const rr=f.tube?14:Math.round(cap(20+s.m*.16+s.sw*.06,12,40));
+    const gcs=f.tube?"鎮静中":sbp<55||sp<70?"E1V2M4":sbp<70||sp<82?"E3V4M5":"E4V5M6";
+    return{sbp,dbp:Math.round(sbp*.56),hr,sp,rr,gcs};
+  },
+  warm(s){const v=this.vit(s);return v.sbp>=100&&s.m<25},
+  calm(s){const v=this.vit(s);return s.m<20&&v.sbp>=100&&s.sw<18&&!s.f.tube},
+  // 病棟に戻すには、あと何が足りないか
+  yet(s){const v=this.vit(s),o=[];
+    if(v.sbp<100)o.push(`収縮期血圧が${v.sbp} mmHg`);
+    if(s.m>=20)o.push("膨疹と喘鳴が残っている");
+    if(s.sw>=18)o.push("のどの腫れが残っている");
+    if(s.f.tube)o.push("気管チューブが入っている");
+    return o.length?o:["まだ変化が落ち着いていません"]},
+  minute(s,log){
+    const f=s.f,b4=this.vit(s);
+    for(const b of s.bo)if(s.t>b.from&&s.t<=b.to)s.ad+=b.per;
+    s.ad*=.955;
+    const a=this.eff(s);
+    if(!f.stop&&s.t<24)s.m+=3.6;
+    if(!f.stop&&s.t===24)log("点滴のボトルが空になり、自然に落ちきった。")                      // 原因が入り続けるかぎり症状は強くなる
+    s.m=cap(s.m-((f.epi==null?.18:1.1)+a*.08),0,100);
+    s.vol-=s.m*.40*(1-Math.min(.55,a*.012));          // 血管から水がもれる
+    s.sw=cap(s.sw+(s.m>42?s.m/42:-1.5),0,100);        // のどの腫れ
+    const v=this.vit(s);
+    s.lac+=(cap(1.0+(110-v.sbp)*.035+s.m*.02,.8,12)-s.lac)/18;
+    if(!f.worse&&s.m>=80){f.worse=s.t;log("全身がさらに赤くなり、息を吸うときに高い音が聞こえ始めた。","turn")}
+    if(!f.swell&&s.sw>=55){f.swell=s.t;log("声がかすれ、のどの奥が腫れてきた。","turn")}
+    if(f.up&&!f.sitev&&v.sbp<78){f.sitev=s.t;f.sa=b4.sbp;f.sb=v.sbp;log("上体を起こした直後、意識が遠のいて脈が触れにくくなった。","turn")}
+    if(!f.better&&s.m<25&&s.t>3){f.better=s.t;log("膨疹が薄くなり、息苦しさが和らいできた。","good")}
+    if(v.sbp<42||v.sp<62)return"arrest";
+    if(s.sw>86&&!f.tube){log("のどが塞がり、息ができなくなった。","turn");return"arrest"}
+    if(s.t>=120)return"timeout";
+  },
+  block(s,id){
+    const f=s.f,v=this.vit(s);
+    if(id==="obs"&&!this.calm(s))return`看護師「まだ落ち着いていません。${this.yet(s).join("、")}。このまま病棟で見るのは不安です」`;
+    if(id==="obs"&&f.vt)return"循環器内科「心室期外収縮が連発しています。心電図が落ち着くまで、病棟には戻せません」";
+    if(id==="icu"&&v.sbp<60)return`集中治療医「収縮期血圧が${v.sbp} mmHgでは、移動に耐えられません。先に立て直しましょう」`;
+    if(id==="epi_drip"&&s.f.epi==null)return"看護師「まず筋肉内注射で反応を見ませんか」";
+    if(["cryst","epi_drip","gluc","anti_h","steroid","nad"].includes(id)&&s.inf.some(i=>i.id===id&&i.to>s.t))return"前に頼んだ分が、まだ入り終わっていない。";
+    if(id==="tube"&&f.tube)return"すでに挿管されている。";
+    return"";
+  },
+  start(s,id,log){
+    const f=s.f,v=this.vit(s);
+    if(id==="epi_im"){s.bo.push({from:s.t,to:s.t+8,per:8.2});f.epi??=s.t;f.epiim??=s.t;s.n.epi=(s.n.epi||0)+1}
+    if(id==="epi_im03"){s.bo.push({from:s.t,to:s.t+8,per:4.9});f.epi??=s.t;f.epiim??=s.t;s.n.epi=(s.n.epi||0)+1}
+    if(id==="epi_sc"){s.bo.push({from:s.t+2,to:s.t+12,per:2.6});f.epi??=s.t;s.n.epi=(s.n.epi||0)+1}
+    if(id==="epi_iv_bolus"){s.ad+=85;f.ivb??=s.t;f.vt=1;s.lac+=2.0;log("アドレナリン1 mgを静脈内に投与した直後、血圧が急に上がり、多源性の心室期外収縮が連発した。","turn")}
+    if(id==="epi_drip"){f.drip??=s.t;s.bo.push({from:s.t+3,to:s.t+110,per:2.4})}
+    if(id==="gluc")f.gluc??=s.t;
+    if(id==="sit"){f.up=s.t||1;f.legs=0;log("上体を起こした。","")}
+    if(id==="supine"){f.legs=s.t||1;f.up=0}
+    if(id==="tube"){f.tsw=s.sw;if(s.sw>=55)log("のどの腫れが強く、声門が見えにくい。最も経験のある医師に交代した。","")}
+    if((id==="anti_h"||id==="steroid")&&f.h2nd==null){f.h2nd=s.t;f.h2id=id}
+  },
+  done(s,id,log){
+    const f=s.f,inf=(ml,min,wait=0)=>s.inf.push({id,ml:ml/min,from:s.t+wait,to:s.t+wait+min});
+    for(const k of["mon","o2","nad","stop_drug","suction"])if(id===k&&f[k]==null)f[k]=s.t||1;
+    if(id==="stop_drug")f.stop=s.t||1;
+    if(id==="newline"||id==="keep_line")f.iv=s.t||1;
+    if(id==="cryst"){inf(500,8);f.fl=(f.fl||0)+500}
+    if(id==="tube"){f.tube=s.t||1;s.vol-=250;if(this.vit(s).sbp<80)log("鎮静と陽圧換気で、血圧がさらに下がった。","turn")}
+    if(id==="obs")return s.f.epi==null?"icu":"obs";
+    if(id==="icu"){const f=s.f,v=this.vit(s),settled=this.calm(s)||(f.tube&&f.tsw>=28&&s.m<20&&v.sbp>=100);
+      return settled&&!f.vt&&f.epiim!=null&&f.epiim<=6?"icu_ok":"icu"}
+  },
+  infuse(s,log){for(const i of s.inf)if(s.t>i.from&&s.t<=i.to)s.vol+=i.ml},
+  text(s,x){
+    const f=s.f,v=this.vit(s),hot=s.m>=55,mid=s.m>=28;
+    return({
+      abc:()=>(f.tube?"気管チューブで換気できている。":s.sw>=45?"息を吸うときに高い音が混じり、肩で息をしている。":v.sp<90||s.m>=70?"呼吸が速く浅く、短い言葉しか話せない。":"呼吸は速いが、話はできる。")+
+        (hot?`顔と首が赤く、皮膚が熱い。手足も温かいが、脈は弱い。${v.hr<100?"血圧の低さのわりに、脈は速くない。":"脈は速い。"}`:mid?"顔の赤みは残るが、先ほどより落ち着いている。":"皮膚の赤みは引き、脈は触れやすくなった。"),
+      skin:()=>hot?"胸、背中、腹に、地図のように広がる膨疹がある。全体が赤く、かきむしった跡がある。":
+        mid?"膨疹は残っているが、色が薄くなってきた。":"膨疹はほとんど消え、うっすらと赤みが残る程度である。",
+      oral:()=>s.sw>=55?"口唇と舌が腫れ、のどの奥が狭い。声がかすれ、つばを飲み込みにくいと言う。":
+        s.sw>=28?"口唇が腫れぼったく、のどに違和感があると言う。声はかすれていない。":"口唇と舌の腫れはなく、のどの奥もよく見える。",
+      chest:()=>(s.m>=45?"両方の肺で、息を吐くときに笛のような音が聞こえる。":"呼吸音に左右差はなく、笛のような音も聞こえない。")+
+        (f.tube?"人工呼吸の換気音は左右差なく入る。":"")+(f.ivb?"心音は速く、脈が飛ぶ。":"心雑音はない。"),
+      neuro:()=>f.tube?"鎮静中のため評価できない。瞳孔は左右とも3 mmで、対光反射がある。":`GCSは${v.gcs}。麻痺はない。${v.sbp<80?"ぼんやりして、受け答えが遅い。":"受け答えははっきりしている。"}`,
+      gas:()=>`${f.tube?"人工呼吸中の動脈血":"動脈血"}。pH ${(7.44-s.lac*.022).toFixed(2)}、PaCO₂ ${Math.round(cap(40-s.m*.12+(f.tube?4:0),26,52))} mmHg、乳酸 ${s.lac.toFixed(1)} mmol/L、Hb 12.8 g/dL、K 4.0 mEq/L。`,
+      ecg:()=>f.ivb?"洞性頻脈に、多源性の心室期外収縮が頻発している。ST部分の明らかな上昇はない。":
+        `心房細動。心拍数は${v.hr}/分で、${v.hr>110?"速い":"落ち着いている"}。虚血を疑うST変化はなく、QTcは428 msである。`,
+      cxr:()=>`右下肺に、入院時からの肺炎の陰影が残る。${(f.fl||0)>=3000?"両側の肺門部にうっ血が出てきている。":"新しい浸潤影、気胸、肺水腫はない。"}${f.tube?"チューブの先端は気管分岐部の4 cm上にある。":""}`,
+      us:()=>`下大静脈は${s.vol<3700?"細く、呼吸でつぶれる":"径が保たれている"}。左室はよく動き、右室の拡大と心嚢液はない。${(f.fl||0)>=3000?"肺にBラインが増えている。":"肺にBラインは目立たない。"}`,
+      tube:()=>`気管挿管を終え、人工呼吸を始めた。チューブの位置を呼気CO₂で確認した。${f.tsw>=55?"のどの腫れが強く、難しい挿管だった。":""}`,
+      wait:()=>`${hot?"膨疹は広がったままで、息苦しさが続く。":mid?"膨疹の色が薄くなってきた。":"膨疹はほとんど消えた。"}${s.sw>=55?"声のかすれが続いている。":""}${f.tube?"":`意識は${v.gcs}。`}`
+    })[x]()
+  },
+  // 上級医のヒントを出す条件。trueなら済んでいる
+  ok(s,k){const f=s.f,d=s.did,v=this.vit(s);return({
+    stop:f.stop!=null, help:d.call_rrt!=null, mon:f.mon!=null,
+    look:s.seen.ex_skin!=null||s.seen.ex_oral!=null,
+    epi:f.epi!=null, pos:f.legs!=null&&!f.up, o2:f.o2!=null||f.tube,
+    iv:f.iv!=null, fluid:f.fl>0,
+    again:(s.n.epi||0)>=2||s.m<30,
+    bb:f.gluc!=null||f.drip!=null||s.m<30||f.epi==null||s.did.hx_drug==null,
+    air:f.tube||s.sw<45,
+    tryp:d.tryptase!=null||s.t>180,
+    end:!this.calm(s)})[k]},
+  sum(s){const v=this.vit(s),f=s.f;return `アドレナリン筋注まで ${f.epiim==null?"（行わなかった）":f.epiim+"分"}・終了時 血圧${v.sbp}/${v.dbp} mmHg、SpO₂ ${v.sp}%、脈拍 ${v.hr}/分`},
+  afterh:()=>"落ち着いたあとに考えること",
+  mark(s,k,x){const f=s.f;
+    if(k.key==="iv"&&x.t!=null&&s.did.newline==null)x.label+="（今のルートの輸液セットを交換して使った）";
+    if(k.key==="o2"&&x.t!=null&&s.did.o2==null)x.label+="（挿管による）";
+    if(k.key==="pos"&&x.t!=null&&f.sitev){x.label+="（そのあとに座らせた）";return"late"}
+    return""},
+  // 入室時や終了時に残った問題
+  rest(s){const v=this.vit(s),o=[];
+    if(v.sbp<90)o.push(`収縮期血圧が${v.sbp} mmHgと低い`);
+    if(v.sp<92)o.push(`SpO₂が${v.sp}%と低い`);
+    if(s.m>=30)o.push("膨疹と喘鳴が残っている");
+    if(s.sw>=30)o.push("のどの腫れが残っている");
+    return o},
+  why(s){
+    const f=s.f,fine=s.end==="obs"||s.end==="icu_ok",o=fine?[]:this.rest(s);
+    if(fine){if(f.sitev)o.push("血圧が低いまま上体を起こした");if(f.stop==null)o.push("原因と思われる点滴を止めなかった");return o}
+    if(f.epiim==null)o.push(f.epi!=null||f.ivb!=null?"アドレナリンを筋肉内注射しなかった":"アドレナリンを使わなかった");
+    else if(f.epiim>6)o.push(`アドレナリンの筋注までに${f.epiim}分かかった`);
+    if(f.stop==null)o.push("原因と思われる点滴を止めなかった");
+    if(f.sitev)o.push("血圧が低いまま上体を起こした");
+    if(f.ivb!=null)o.push("アドレナリン1 mgを静脈内に投与した");
+    if(s.sw>86&&!f.tube)o.push("のどの腫れが進む前に気道を確保できなかった");
+    if(!f.fl)o.push("急速輸液を行わなかった");
+    return o},
+  tail(s){const f=s.f;return s.end==="icu"||s.end==="icu_ok"?`${f.drip!=null||f.nad!=null?"薬で血圧を支えている。":""}入室後も、二相性反応に備えて観察を続ける。`:
+    (s.end==="obs"||s.end==="icu_ok")&&(s.n.epi||0)>=2?"アドレナリンを複数回要した。二相性反応の危険因子にあたるため、観察を長めにとる。":""},
+  more(s,c){const o=[],f=s.f,N=id=>c.items.find(x=>x.id===id).label,
+    add=(g,k,a="",b="",t=null)=>{const[l,n,ev]=c.notes[k];o.push([g,l,n.replace("{a}",a).replace("{b}",b),ev,t])};
+    if(f.epiim==null&&f.epi==null&&f.ivb==null)add("bad","none");
+    else if(f.epiim!=null&&f.epiim>6)add("bad","slow",f.epiim,"",f.epiim);
+    if(f.h2nd!=null&&(f.epiim==null||f.h2nd<f.epiim))add("bad","second",N(f.h2id),f.epiim==null?"":f.epiim-f.h2nd,f.h2nd);
+    if(f.sitev)add("bad","sitdrop",f.sa,f.sb,s.first.sit);
+    if((f.fl||0)>=2500)add("bad","fluidover",f.fl);
+    if(f.gluc!=null)add(f.epiim!=null&&f.gluc>f.epiim?"ok":"mix",f.epiim!=null&&f.gluc>f.epiim?"glucok":"glucno","","",f.gluc);
+    if(f.drip!=null)add((s.n.epi||0)>=2?"ok":"mix",(s.n.epi||0)>=2?"dripok":"dripno","","",f.drip);
+    if(f.tube)add(f.tsw>=55?"mix":f.tsw>=28?"ok":"mix",f.tsw>=55?"tubelate":f.tsw>=28?"tubeok":"tubeearly","","",f.tube);
+    else if(s.end!=="arrest")add("ok","tubeno");
+    return o},
 }};
 
 function simNew(c){const r=RULES[c.id];return{t:0,f:{},first:{},did:{},seen:{},begin:{},n:{},inf:[],pend:[],log:[],trace:[],help:0,end:null,...r.init()}}
@@ -131,7 +290,8 @@ const simEnd=p=>p.at+(p.k==="go"?p.x.min:0);
 function plan(c,s,ids){
   const it=ids.map(i=>c.items.find(x=>x.id===i)),at={};
   const go=x=>{if(at[x.id]!=null)return at[x.id];at[x.id]=0;let d=0;
-    for(const n of[...(x.needs||[]),...(x.after||[])])if(s.did[n]==null){const p=it.find(y=>y.id===n),q=simBusy(s,n);if(p)d=Math.max(d,go(p)+p.min);else if(q)d=Math.max(d,simEnd(q)-s.t)}
+    for(const n of[...(x.needs||[]),...(x.after||[])]){const alt=n.split("|");if(alt.some(z=>s.did[z]!=null))continue;
+      const p=it.find(y=>alt.includes(y.id)),q=alt.map(z=>simBusy(s,z)).find(Boolean);if(p)d=Math.max(d,go(p)+p.min);else if(q)d=Math.max(d,simEnd(q)-s.t)}
     return at[x.id]=d};
   it.forEach(go);
   let free=Math.max(0,...s.pend.filter(p=>p.x.solo&&p.k!=="res").map(p=>simEnd(p)-s.t));
@@ -149,7 +309,7 @@ function simStep(c,s,ids){
   const p=ids.length?plan(c,s,ids):{it:[],at:{},dur:1};
   for(const x of p.it)s.pend.push({at:s.t+p.at[x.id],x,k:"go"});
   const name=id=>c.items.find(y=>y.id===id).label;
-  const why0=x=>{const miss=(x.needs||[]).find(n=>s.did[n]==null);return miss?`先に「${name(miss)}」が必要。`:x.show&&!s.f[x.show]?"今は行えない。":r.block(s,x.id)};
+  const why0=x=>{const miss=(x.needs||[]).find(n=>n.split("|").every(z=>s.did[z]==null));return miss?`先に「${miss.split("|").map(name).join("」か「")}」が必要。`:x.show&&!s.f[x.show]?"今は行えない。":r.block(s,x.id)};
   // 断られた処置には1分しかかからない
   const fin=s.t+(p.it.length?Math.max(...p.it.map(x=>p.at[x.id]+(p.at[x.id]===0&&why0(x)?1:x.min))):p.dur);let stop=null;
   // 同じ時刻では「終わった処置」を先に片づけてから、次の処置を始める
@@ -173,13 +333,21 @@ function simStep(c,s,ids){
     s.t++;r.infuse(s,log);
     stop=r.minute(s,log);if(!stop)run();mark();
     // 急変したときと出血点が見えたときは、続いている処置はそのままに、次の指示を選べるようにする
-    if(s.pause||s.log.slice(n0).some(l=>l.kind==="turn"))break;
+    const w=s.pend.find(q=>q.k==="done"&&q.x.id==="watch");
+    if(s.pause||s.log.slice(n0).some(l=>l.kind==="turn"||(w&&l.kind==="good"))){
+      // 変化が起きたら、残りの様子見は打ち切る
+      if(w&&!stop){s.pend.splice(s.pend.indexOf(w),1);s.did.watch??=s.t;s.n.watch=(s.n.watch||0)+1;s.seen.watch??=s.t;
+        log(`${w.x.label}：変化があったので、そこで様子見をやめた。${r.text(s,"wait")}`,"res","watch")}
+      break}
   }
-  if(stop){s.end=stop;s.pend=[];if(stop==="arrest")log("脈が触れなくなった。心停止。","turn")}
+  if(stop){s.end=stop;
+    const yet=[...new Set(s.pend.filter(p=>p.k==="go").map(p=>p.x.label))];
+    if(yet.length)log(`${yet.join("、")}は、まだ終わっていなかった。`);
+    s.pend=[];if(stop==="arrest")log("脈が触れなくなった。心停止。","turn")}
 }
 const simPlay=(c,hist)=>{const s=simNew(c);for(const h of hist)simStep(c,s,h);return s};
 const simCase=id=>C.find(c=>c.id===id);
-const END={icu:["出血を止め、集中治療室へ入室","ok"],shock:["止血したが、ショックが残ったまま入室","mid"],arrest:["心停止となった","ng"],timeout:["止血に至らないまま4時間が経過","ng"]};
+const endOf=(c,k)=>c.ends[k]||["（不明）","ng","—"];
 
 // ---- 画面 ----
 // 症例の一覧。先入観を与えないよう、年齢と性別だけを見せる
@@ -221,7 +389,7 @@ function simView(){
    ${s.log.length?`<section role="status"><ol class="simlog now">${now.map(l=>simLine(c,l)).join("")}</ol></section>`:`<p class="stem">${esc(c.intro)}</p><p class="ask">何から始めますか？</p>`}
    ${busy.length?`<p class="sub">進行中・順番待ち：${busy.map(p=>`${esc(p.x.label)}（${clock(c,simEnd(p))}ごろまで）`).join("、")}</p>`:""}
    ${wait.length?`<p class="sub">結果待ち：${wait.map(p=>`${esc(p.x.label)}（${clock(c,p.at)}ごろ）`).join("、")}</p>`:""}
-   ${s.end?`<p class="verdict ${END[s.end][1]}">${END[s.end][0]}</p>`:`<h2>次の指示</h2><label class="sub" for="simq">言葉で探す</label><input id="simq" type="search" autocomplete="off" placeholder="血圧、飲酒、輸血" value="${esc(sim.q)}"><div class="chips cats">${SIMCAT.map(k=>`<button class="chip" data-cat="${k}" aria-pressed="false">${k}</button>`).join("")}</div><div class="chips" id="simitems"></div><p class="sub" id="simmsg" role="alert"></p><button class="btn ghost" id="simhelp">上級医に相談（1分）</button>`}
+   ${s.end?`<p class="verdict ${endOf(c,s.end)[1]}">${esc(endOf(c,s.end)[0])}</p>`:`<h2>次の指示</h2><label class="sub" for="simq">言葉で探す</label><input id="simq" type="search" autocomplete="off" placeholder="${esc(c.ph)}" value="${esc(sim.q)}"><div class="chips cats">${c.cats.map(k=>`<button class="chip" data-cat="${k}" aria-pressed="false">${k}</button>`).join("")}</div><div class="chips" id="simitems"></div><p class="sub" id="simmsg" role="alert"></p><button class="btn ghost" id="simhelp">上級医に相談（1分）</button>`}
    ${s.log.length?`<details class="paper hist"><summary>患者情報とこれまでの記録</summary><div class="src"><p style="padding-top:12px">${esc(c.intro)}</p><ol class="simlog">${old.slice().reverse().map(l=>simLine(c,l)).join("")}</ol></div></details>`:""}
    <div class="bar"><div>${s.end?`<button class="btn" id="simrev">振り返りへ進む</button>`:`<div class="chips" id="simsel"></div><button class="btn" id="simgo" disabled>指示を選んでください</button>`}</div></div>`;
   if(!s.end)simPick();
@@ -231,14 +399,12 @@ function simJudge(){
   for(const k of c.checks){
     const ts=k.ids.map(i=>k.seen===2?s.begin[i]:k.seen?s.seen[i]:at[i]).filter(t=>t!=null),t=ts.length?Math.min(...ts):null;
     let late=k.by!=null&&t>k.by,x={...k,t};
-    if(t!=null&&k.key==="airway"&&f.asp)late=true;
-    if(t!=null&&(k.key==="abx"||k.key==="vaso")&&f.scope&&t>=f.scope){late=true;x.label+="（内視鏡のあとになった）"}
-    if(t!=null&&k.key==="egd"&&f.egbp<90){late=true;x.label+="（循環の支えが不十分）"}
-    if(t!=null&&k.key==="airway"&&f.unsafe)x.label+="（時期は「危険だったこと」を参照）";
-    if(t==null&&k.key==="egd"&&f.asp)x.label+="（誤嚥のため中断）";
-    if(t==null){if(k.key==="stop"&&!s.f.scope)continue;g.miss.push(x)}else(late?g.late:g.ok).push(x);
+    const m=RULES[c.id].mark?.(s,k,x)||"";
+    if(m==="skip")continue;
+    if(m==="late")late=true;
+    if(t==null)g.miss.push(x);else(late?g.late:g.ok).push(x);
   }
-  const ex=(o,a)=>Object.entries(o).forEach(([i,[label,note,ev]])=>{if(at[i]!=null&&!(i==="cv"&&f.stop&&at[i]>=f.stop))a.push({label,note,ev,t:at[i]})});
+  const ex=(o,a)=>Object.entries(o).forEach(([i,[label,note,ev]])=>{if(at[i]!=null&&!RULES[c.id].skip?.(s,i))a.push({label,note,ev,t:at[i]})});
   ex(c.extra.ok,g.ok);ex(c.extra.bad,g.bad);ex(c.extra.mix,g.mix);
   for(const[k,label,note,ev,t]of RULES[c.id].more(s,c))g[k].push({label,note,ev,t});
   return g;
@@ -254,15 +420,15 @@ function simReview(){
   const sec=(k,h,none)=>g[k].length?`<h2 class="h-${k}">${h}（${g[k].length}）</h2>${g[k].map(row).join("")}`:none?`<h2>${h}</h2><p class="sub">${none}</p>`:"";
   const body=sec("ok","できたこと","今回はありません。")+sec("late","遅れたこと・不十分だったこと")+sec("miss","抜けたこと")+sec("bad","不要・危険だったこと")+sec("mix","判断が分かれること");
   const v=RULES[c.id].vit(s),why=RULES[c.id].why(s),rel=c.related.filter(i=>byId[i]);
-  $.innerHTML=`<div class="top"><button class="link" id="simhome">症例一覧に戻る</button></div><h1>${esc(c.title)}</h1><p class="verdict ${END[s.end][1]}">${END[s.end][0]}</p>
-   <p class="sub">経過 ${s.t}分・上級医への相談 ${s.help}回${s.end==="arrest"?"":`・終了時 血圧${v.sbp}/${v.dbp} mmHg、Hb ${v.hb.toFixed(1)} g/dL`}</p>
+  $.innerHTML=`<div class="top"><button class="link" id="simhome">症例一覧に戻る</button></div><h1>${esc(c.title)}</h1><p class="verdict ${endOf(c,s.end)[1]}">${esc(endOf(c,s.end)[0])}</p>
+   <p class="sub">経過 ${s.t}分・上級医への相談 ${s.help}回${s.end==="arrest"?"":"・"+RULES[c.id].sum(s)}</p>
    ${RULES[c.id].tail(s)?`<p>${esc(RULES[c.id].tail(s))}</p>`:""}
    ${why.length?`<h2>結末に響いたこと</h2><ul>${why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
    <h2>診断</h2><p>${esc(c.dx)}</p><div class="point">${esc(c.pearl)}</div>
    <h2>収縮期血圧の推移</h2>${simChart()}
    ${turn.length?`<h2>経過の分かれ目</h2><ol class="simlog">${turn.map(l=>simLine(c,l)).join("")}</ol>`:""}
-   ${body}<p class="sub">時刻の目安は、この症例の経過に合わせて決めたものです。ガイドラインが定めた数値ではありません。</p>
-   <h2>${s.f.stop?"止血のあとに考えること":"止血できた場合に考えること"}</h2><p>${esc(c.after)}</p>
+   ${body}<p class="sub">時刻は、その指示を出した時点です（終わった時刻ではありません）。かっこ内は目安で、この症例の経過に合わせて決めたものです。ガイドラインが定めた数値ではありません。</p>
+   <h2>${esc(RULES[c.id].afterh(s))}</h2><p>${esc(c.after)}</p>
    <h2>関連する問題</h2><button class="btn" data-rel="all">${rel.length}問をまとめて解く</button><div style="margin-top:8px">${rel.map(i=>`<button class="opt go" data-rel="${i}"><span>${esc(byId[i].title)}<span class="sub">${!S.card[i]?"未回答":S.card[i].ok?"前回は正解":"前回は不正解"}</span></span></button>`).join("")}</div>
    <h2>根拠</h2>${Object.entries(c.refs).filter(([k])=>used.has(k)).map(([,r])=>`<div class="src"><h4>${esc(r.name)}${r.name.includes(r.year)?"":`（${r.year}）`}</h4><p>${esc(r.text)}</p><p class="check">${CHECK[r.check]}</p>${link(r.url)}</div>`).join("")}<div class="latest">${esc(c.latest)}</div>
    <details class="paper"><summary>すべての記録</summary><div class="src"><ol class="simlog" style="padding-top:12px">${s.log.map(l=>simLine(c,l)).join("")}</ol></div></details>
