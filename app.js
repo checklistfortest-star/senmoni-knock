@@ -10,9 +10,9 @@ const KEY="senmoni-quiz-v1",DAY=864e5,STEPS=[1,7,30];
 const $=document.getElementById("app");
 let Q=[],P=[],byId={},version="",view="home",ses=null,ready=false;
 // savedは論文保存機能（将来）のための領域
-const blank=()=>({schema:1,subj:"all",filt:"new",log:[],card:{},reports:[],saved:{},session:null});
+const blank=()=>({schema:1,subj:"all",filt:"new",log:[],card:{},reports:[],saved:{},session:null,simlog:[],simrun:null});
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return valid(s)?{...blank(),...s}:blank()}catch{return blank()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!valid(s))return blank();const n={...blank(),...s};if(!Array.isArray(n.simlog))n.simlog=[];return n}catch{return blank()}}
 function valid(s){return !!s&&s.schema===1&&Array.isArray(s.log)&&!!s.card&&typeof s.card==="object"&&!Array.isArray(s.card)&&s.log.every(a=>a&&typeof a.id==="string"&&typeof a.ok==="boolean"&&Number.isFinite(a.t))&&Object.values(s.card).every(c=>c&&typeof c.ok==="boolean")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{alert("記録を保存できませんでした。端末の空き容量を確認してください。");return false}}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -34,6 +34,7 @@ function home(){
   <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
   <div class="start"><button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}問を始める`:"該当する問題はありません"}</button></div>
   ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}
+  ${simHome()}
   <h2>手を動かして学ぶ</h2><button class="opt go" data-view="vent"><span>人工呼吸器の設定<span class="sub">無料のシミュレーターと教科書（外部サイト）</span></span></button>
   <h2>論文で学ぶ</h2><button class="opt go" data-view="papers"><span>おすすめ論文<span class="sub">集中治療医が紹介した${P.length}本の要点</span></span></button>`;
 }
@@ -82,14 +83,17 @@ function quiz(){
   <p class="stem">${esc(q.stem)}</p>${figure(q.img,a)}<p class="ask">${esc(q.ask)}</p>${opts}
   ${a?`<div class="tabs" role="tablist">${[["why","解説"],["ev","根拠"],["new",`最新研究${q.latest.length?` ${q.latest.length}`:""}`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${ses.tab===k}">${l}</button>`).join("")}</div><section role="tabpanel">${panel(q)}</section>
   <p class="check" style="margin-top:24px">${q.verified?`検証日 ${esc(q.verified.date)}・3つのレベル（研修医・専門医・教授）のAIによる解答と、引用文献の照合済み`:"検証中の問題です"}</p>
+  ${simLinks(q)}
   ${ses.report==="sent"?`<p class="sub" role="status">指摘を保存しました。「記録」から書き出せます。</p>`:ses.report?`<label for="rep">気になった点</label><textarea id="rep"></textarea><button class="btn ghost" id="send">指摘を保存する</button>`:`<button class="link" id="report">この問題の疑問点を記録する</button>`}`:""}
   <div class="bar"><div>${a?`<button class="btn" id="next">${s.i<s.ids.length?"次の問題へ":"結果を見る"}</button>`:`<label class="unsure"><input type="checkbox" id="unsure" ${ses.unsure?"checked":""}>自信がない</label><button class="btn" id="answer" ${ses.sel===null?"disabled":""}>解答する</button>`}</div></div>`;
 }
-function finish(){const s=S.session;S.session=null;save();view="done";ses=null;$.innerHTML="";render(true,s)}
-function done(s){const d=pick("all","due").length;$.innerHTML=`<h1>お疲れさまでした</h1><h2>${s.done}問中 ${s.ok}問正解</h2><p>間違えた問題と自信のない問題は、翌日、1週間後、1か月後に復習へ出ます。</p>${d?`<p class="sub">今日の復習が${d}問あります。</p>`:""}<button class="btn start" id="tohome">演習に戻る</button>`}
+function simLinks(q){const l=S.session.sim?[]:C.filter(c=>c.links.includes(q.id));return l.length?`<h3>症例で実践する</h3>${l.map(c=>`<button class="opt go" data-sim="${c.id}"><span>${esc(c.title)}<span class="sub">演習は途中から再開できます</span></span></button>`).join("")}`:""}
+function finish(){const s=S.session;S.session=s.prev||null;save();view="done";ses=null;$.innerHTML="";render(true,s)}
+function done(s){const d=pick("all","due").length;$.innerHTML=`<h1>お疲れさまでした</h1><h2>${s.done}問中 ${s.ok}問正解</h2><p>間違えた問題と自信のない問題は、翌日、1週間後、1か月後に復習へ出ます。</p>${d?`<p class="sub">今日の復習が${d}問あります。</p>`:""}${s.sim?`<button class="btn start" data-back="${esc(s.sim)}">症例の振り返りに戻る</button><button class="btn ghost" style="margin-top:8px" id="tohome">演習に戻る</button>`:`<button class="btn start" id="tohome">演習に戻る</button>`}`}
 function logView(){
   const rows=["all","im",...Object.keys(SUBJ)].map(k=>{const l=S.log.filter(a=>byId[a.id]&&inSubj(byId[a.id],k)),n=l.length,seen=new Set(l.map(a=>a.id)).size,t=Q.filter(q=>inSubj(q,k)).length;return t?`<tr><td>${k==="all"?"全て":k==="im"?"内科":SUBJ[k]}</td><td>${seen}/${t}</td><td>${n?Math.round(l.filter(a=>a.ok).length/n*100)+"%":"–"}</td></tr>`:""}).join("");
   $.innerHTML=`<h1>記録</h1><p class="sub">のべ${S.log.length}回解答</p><table><thead><tr><th>科目</th><th>解いた問題</th><th>正答率</th></tr></thead><tbody>${rows}</tbody></table>
+  ${S.simlog.length?`<h2>症例シミュレーション</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${C.map(c=>{const l=S.simlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.title)}</td><td>${l.length}</td><td>${({icu:"救命",shock:"ショックが残る"})[l.at(-1).end]||"救命できず"}</td></tr>`:""}).join("")}</tbody></table>`:""}
   <h2>バックアップ</h2><p>記録はこの端末だけに保存されます。機種変更の前に書き出してください。</p><div class="row"><button class="btn ghost" id="export">記録を書き出す</button><button class="btn ghost" id="import">記録を読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   ${S.reports.length?`<h2>記録した疑問点</h2><ul>${S.reports.map(r=>`<li>${esc(byId[r.id]?.title||r.id)}：${esc(r.text)}</li>`).join("")}</ul>`:""}`;
 }
@@ -100,26 +104,26 @@ function about(){$.innerHTML=`<h1>使い方</h1>
   <h2>画像について</h2><p>内視鏡、CT、X線の画像は、再利用が許可された論文（CC BY）から引用し、出典を各問題に示しています。人工呼吸器の画面は、このアプリ用の作図です。</p>
   <h2>ご注意</h2><p>AIが作成したオリジナル問題で、過去問ではありません。別のAIでも検証していますが、誤りが残る可能性があります。診療の判断や最終確認には、最新の国内ガイドラインと添付文書を使ってください。</p><p class="sub">問題データ ${esc(version)}</p>`}
 // 新しい版を取り込んだら読み直す。演習中は中断せず、演習を離れたときに行う。
-let stale=false;function refresh(){if(stale&&view!=="quiz"){stale=false;location.reload();return true}}
+let stale=false;function refresh(){if(stale&&view!=="quiz"&&view!=="sim"){stale=false;location.reload();return true}}
 function render(top,arg){if(refresh())return;
-  document.body.classList.toggle("quiz",view==="quiz");document.body.classList.toggle("offline",!navigator.onLine);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  ({home,quiz,log:logView,about,done,vent,papers})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
+  document.body.classList.toggle("quiz",view==="quiz"||view==="sim"&&!sim.review);document.body.classList.toggle("offline",!navigator.onLine);
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"||view==="sim"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  ({home,quiz,log:logView,about,done,vent,papers,sim:simView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
 function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`shiken-benkyo-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
-async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],session:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
+async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],simlog:Array.isArray(d.simlog)?d.simlog:[],session:null,simrun:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(simClick(b))return;
   if(d.view){view=d.view;render(true)}else if(d.subj){S.subj=d.subj;save();render()}else if(d.filt){S.filt=d.filt;save();render()}
   else if(d.opt){ses.sel=+d.opt;document.querySelectorAll("[data-opt]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("answer").disabled=false}
   else if(d.tab){ses.tab=d.tab;const y=scrollY;render();scrollTo(0,y)}
-  else({zoom,go:start,resume:openQ,answer,next:openQ,quit(){view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
+  else({zoom,go:start,resume:openQ,answer,next:openQ,quit(){const s=S.session;if(s.sim){S.session=s.prev||null;save();return simBack(s.sim)}view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
 });
 document.addEventListener("change",e=>{if(e.target.id==="unsure")ses.unsure=e.target.checked;if(e.target.id==="file"&&e.target.files[0])importData(e.target.files[0])});
 for(const ev of["online","offline"])addEventListener(ev,()=>document.body.classList.toggle("offline",!navigator.onLine));
 async function checkReady(){try{const c=await caches.match("questions.json"),h=await caches.match("index.html"),j=await caches.match("app.js");ready=!!(c&&h&&j&&navigator.serviceWorker.controller)}catch{ready=false}if(view==="home"||view==="about")render()}
 (async()=>{
-  try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;P=d.papers||[];version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
+  try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;C=(d.cases||[]).filter(c=>RULES[c.id]);P=d.papers||[];version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
   catch{$.innerHTML=`<p class="loading">問題を読み込めませんでした。ネットに接続して、もう一度開いてください。</p>`;return}
   if("serviceWorker"in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller;
     sw.addEventListener("controllerchange",()=>{if(had){stale=true;refresh()}had=true;checkReady()});
