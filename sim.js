@@ -182,7 +182,8 @@ const simCase=id=>C.find(c=>c.id===id);
 const END={icu:["出血を止め、集中治療室へ入室","ok"],shock:["止血したが、ショックが残ったまま入室","mid"],arrest:["心停止となった","ng"],timeout:["止血に至らないまま4時間が経過","ng"]};
 
 // ---- 画面 ----
-function simHome(){return C.length?`<h2>症例シミュレーション</h2>${C.map(c=>{const l=(S.simlog||[]).filter(x=>x.id===c.id),r=S.simrun?.id===c.id;return `<button class="opt go" data-sim="${c.id}"><span>${esc(c.title)}<span class="sub">${r?"途中から続ける":l.length?`${l.length}回診療済み`:esc(c.about)}</span></span></button>`}).join("")}`:""}
+// 症例の一覧。先入観を与えないよう、年齢と性別だけを見せる
+function simHome(){$.innerHTML=`<h1>症例シミュレーション</h1><p class="sub">症例を開くと、状況が分かります。</p><div class="start">${C.map(c=>{const n=(S.simlog||[]).filter(x=>x.id===c.id).length,t=S.simrun?.id===c.id?"途中から続ける":n?`${n}回診療済み`:"";return `<button class="opt go" data-sim="${c.id}"><span>${esc(c.who)}${t?`<span class="sub">${t}</span>`:""}</span></button>`}).join("")}</div>`}
 function simOpen(id){
   const c=simCase(id);if(!c)return;const r=S.simrun;
   const ok=r&&r.id===id&&r.rev===c.rev&&Array.isArray(r.hist)&&r.hist.every(h=>Array.isArray(h)&&h.length&&h.every(i=>i==="help"||c.items.some(x=>x.id===i)));
@@ -210,7 +211,7 @@ function simPick(){
 const simLine=(c,l)=>`<li class="${l.kind}"><time>${clock(c,l.t)}</time><span>${esc(l.text)}</span></li>`;
 function simView(){
   const {c,s}=sim;if(sim.review)return simReview();
-  if(sim.intro){$.innerHTML=`<div class="top"><button class="link" id="simquit">戻る</button></div><h1>${esc(c.title)}</h1><p class="sub">${esc(c.level)}・${esc(c.about)}</p>
+  if(sim.intro){$.innerHTML=`<div class="top"><button class="link" id="simquit">症例一覧に戻る</button></div><h1>${esc(c.title)}</h1><p class="sub">${esc(c.level)}・${esc(c.about)}</p>
     <p class="stem" style="margin-top:16px">${esc(c.place)} ${clock(c,0)}。${esc(c.intro)}</p><h2>進め方</h2><ul><li>分類か検索から、聞くこと・調べること・行うことを選びます。</li><li>指示を出すと症例内の時間が進みます。同時に${MAXSEL}つまで頼めて、最も長いものの分だけ進みます。</li><li>急変や大事な発見があると、そこで時間が止まり、次の指示を選べます。始めた処置は続きます。</li><li>途中で正誤は出ません。終わってから振り返ります。</li><li>迷ったら「上級医に相談」を使えます。1分かかり、振り返りに残ります。</li></ul>
     <p class="sub">学習用の架空の症例です。経過と数値は計算によるもので、実際の患者さんの経過を予測するものではありません。</p><button class="btn start" id="simstart">診療を始める</button>`;return}
   const v=RULES[c.id].vit(s),m=s.f.mon,now=s.log.slice(sim.from),old=s.log.slice(0,sim.from),busy=s.pend.filter(p=>p.k!=="res"),wait=s.pend.filter(p=>p.k==="res");
@@ -253,7 +254,7 @@ function simReview(){
   const sec=(k,h,none)=>g[k].length?`<h2 class="h-${k}">${h}（${g[k].length}）</h2>${g[k].map(row).join("")}`:none?`<h2>${h}</h2><p class="sub">${none}</p>`:"";
   const body=sec("ok","できたこと","今回はありません。")+sec("late","遅れたこと・不十分だったこと")+sec("miss","抜けたこと")+sec("bad","不要・危険だったこと")+sec("mix","判断が分かれること");
   const v=RULES[c.id].vit(s),why=RULES[c.id].why(s),rel=c.related.filter(i=>byId[i]);
-  $.innerHTML=`<div class="top"><button class="link" id="simhome">演習に戻る</button></div><h1>${esc(c.title)}</h1><p class="verdict ${END[s.end][1]}">${END[s.end][0]}</p>
+  $.innerHTML=`<div class="top"><button class="link" id="simhome">症例一覧に戻る</button></div><h1>${esc(c.title)}</h1><p class="verdict ${END[s.end][1]}">${END[s.end][0]}</p>
    <p class="sub">経過 ${s.t}分・上級医への相談 ${s.help}回${s.end==="arrest"?"":`・終了時 血圧${v.sbp}/${v.dbp} mmHg、Hb ${v.hb.toFixed(1)} g/dL`}</p>
    ${RULES[c.id].tail(s)?`<p>${esc(RULES[c.id].tail(s))}</p>`:""}
    ${why.length?`<h2>結末に響いたこと</h2><ul>${why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -275,7 +276,7 @@ function simRel(id){
 }
 function simBack(id){ // 直近の診療の振り返りを開く
   const c=simCase(id),r=(S.simlog||[]).filter(x=>x.id===id).at(-1);
-  if(!c||!r||r.rev!==c.rev||!Array.isArray(r.hist)){view="home";return render(true)}
+  if(!c||!r||r.rev!==c.rev||!Array.isArray(r.hist)){view="cases";return render(true)}
   sim={c,hist:r.hist,sel:[],cat:"",q:"",from:0,intro:false,review:true,s:simPlay(c,r.hist)};view="sim";render(true);
 }
 function simClick(b){
@@ -285,7 +286,7 @@ function simClick(b){
   else if(d.rel)simRel(d.rel);
   else if(d.cat){sim.cat=sim.cat===d.cat?"":d.cat;sim.q="";document.getElementById("simq").value="";simPick()}
   else if(d.do){const i=sim.sel.indexOf(d.do),m=document.getElementById("simmsg");m.textContent="";if(i>=0)sim.sel.splice(i,1);else if(sim.sel.length>=MAXSEL)m.textContent=`同時に頼めるのは${MAXSEL}つまでです。`;else sim.sel.push(d.do);simPick()}
-  else{const f={simstart(){sim.intro=false;render(true)},simgo(){simGo(sim.sel)},simhelp(){simGo(["help"])},simrev(){sim.review=true;render(true)},simagain(){S.simrun=null;save();simOpen(sim.c.id)},simquit(){view="home";render(true)},simhome(){view="home";render(true)}}[b.id];if(!f)return false;f()}
+  else{const f={simstart(){sim.intro=false;render(true)},simgo(){simGo(sim.sel)},simhelp(){simGo(["help"])},simrev(){sim.review=true;render(true)},simagain(){S.simrun=null;save();simOpen(sim.c.id)},simquit(){view="cases";render(true)},simhome(){view="cases";render(true)}}[b.id];if(!f)return false;f()}
   return true;
 }
 document.addEventListener("input",e=>{if(e.target.id==="simq"){sim.q=e.target.value;simPick()}});

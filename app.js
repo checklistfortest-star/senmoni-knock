@@ -34,7 +34,6 @@ function home(){
   <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
   <div class="start"><button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}問を始める`:"該当する問題はありません"}</button></div>
   ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}
-  ${simHome()}
   <h2>手を動かして学ぶ</h2><button class="opt go" data-view="vent"><span>人工呼吸器の設定<span class="sub">無料のシミュレーターと教科書（外部サイト）</span></span></button>
   <h2>論文で学ぶ</h2><button class="opt go" data-view="papers"><span>おすすめ論文<span class="sub">集中治療医が紹介した${P.length}本の要点</span></span></button>`;
 }
@@ -87,7 +86,7 @@ function quiz(){
   ${ses.report==="sent"?`<p class="sub" role="status">指摘を保存しました。「記録」から書き出せます。</p>`:ses.report?`<label for="rep">気になった点</label><textarea id="rep"></textarea><button class="btn ghost" id="send">指摘を保存する</button>`:`<button class="link" id="report">この問題の疑問点を記録する</button>`}`:""}
   <div class="bar"><div>${a?`<button class="btn" id="next">${s.i<s.ids.length?"次の問題へ":"結果を見る"}</button>`:`<label class="unsure"><input type="checkbox" id="unsure" ${ses.unsure?"checked":""}>自信がない</label><button class="btn" id="answer" ${ses.sel===null?"disabled":""}>解答する</button>`}</div></div>`;
 }
-function simLinks(q){const l=S.session.sim?[]:C.filter(c=>c.links.includes(q.id));return l.length?`<h3>症例で実践する</h3>${l.map(c=>`<button class="opt go" data-sim="${c.id}"><span>${esc(c.title)}<span class="sub">演習は途中から再開できます</span></span></button>`).join("")}`:""}
+function simLinks(q){const l=S.session.sim?[]:C.filter(c=>c.links.includes(q.id));return l.length?`<h3>症例で実践する</h3>${l.map(c=>`<button class="opt go" data-sim="${c.id}"><span>${esc(c.who)}<span class="sub">演習は途中から再開できます</span></span></button>`).join("")}`:""}
 function finish(){const s=S.session;S.session=s.prev||null;save();view="done";ses=null;$.innerHTML="";render(true,s)}
 function done(s){const d=pick("all","due").length;$.innerHTML=`<h1>お疲れさまでした</h1><h2>${s.done}問中 ${s.ok}問正解</h2><p>間違えた問題と自信のない問題は、翌日、1週間後、1か月後に復習へ出ます。</p>${d?`<p class="sub">今日の復習が${d}問あります。</p>`:""}${s.sim?`<button class="btn start" data-back="${esc(s.sim)}">症例の振り返りに戻る</button><button class="btn ghost" style="margin-top:8px" id="tohome">演習に戻る</button>`:`<button class="btn start" id="tohome">演習に戻る</button>`}`}
 function logView(){
@@ -107,8 +106,8 @@ function about(){$.innerHTML=`<h1>使い方</h1>
 let stale=false;function refresh(){if(stale&&view!=="quiz"&&view!=="sim"){stale=false;location.reload();return true}}
 function render(top,arg){if(refresh())return;
   document.body.classList.toggle("quiz",view==="quiz"||view==="sim"&&!sim.review);document.body.classList.toggle("offline",!navigator.onLine);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"||view==="sim"?"home":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  ({home,quiz,log:logView,about,done,vent,papers,sim:simView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"?"home":view==="sim"?"cases":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  ({home,quiz,log:logView,about,done,vent,papers,cases:simHome,sim:simView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
 function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`shiken-benkyo-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
 async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],simlog:Array.isArray(d.simlog)?d.simlog:[],session:null,simrun:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
