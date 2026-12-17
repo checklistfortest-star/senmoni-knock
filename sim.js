@@ -281,7 +281,317 @@ const RULES={"sim-001":{
     if(f.tube)add(f.tsw>=55?"mix":f.tsw>=28?"ok":"mix",f.tsw>=55?"tubelate":f.tsw>=28?"tubeok":"tubeearly","","",f.tube);
     else if(s.end!=="arrest")add("ok","tubeno");
     return o},
-}};
+},
+"sim-003":{
+  // isch=腸管虚血の進み具合（0〜100、60で腹膜刺激症状）、vol=循環血液量、lac=乳酸
+  init:()=>({isch:35,vol:3660,lac:2.6,fl:0}),
+  vit(s){
+    const f=s.f,i=s.isch;
+    const vq=s.vol>3900?3900+(s.vol-3900)*.28:s.vol;
+    const sbp=Math.round(cap(128-(4200-vq)*.030-i*.42+(f.nad?12:0),20,175));
+    const hr=Math.round(cap(92+i*.35+(4200-s.vol)*.004,50,175));
+    const sp=Math.round(cap(99-i*.05-((f.fl||0)>=2500?4:0)+(f.o2?2:0),60,99));
+    const rr=Math.round(cap(18+i*.12+s.lac*.8,12,40));
+    const gcs=sbp<55?"E1V2M4":sbp<72?"E3V4M5":"E4V5M6";
+    const temp=(36.4+i*.028).toFixed(1);
+    return{sbp,dbp:Math.round(sbp*.55),hr,sp,rr,gcs,temp};
+  },
+  warm(s){const v=this.vit(s);return v.sbp>=100&&s.isch<55},
+  minute(s,log){
+    const f=s.f;
+    if(!f.reperf)s.isch=cap(s.isch+.55+(f.nad?.2:0)+((f.fl||0)>=2500?.15:0),0,100);
+    s.vol-=1.2+s.isch*.14;
+    if(!f.over&&(f.fl||0)>=2500){f.over=s.t;log("輸液が入るにつれ、お腹の張りが強くなってきた。","turn")}
+    const v=this.vit(s);
+    s.lac+=(cap(1.0+s.isch*.075,.8,14)-s.lac)/14;
+    if(!f.perit&&s.isch>=60){f.perit=s.t;log("お腹全体が板のように硬くなり、手を触れただけで痛がるようになった。","turn")}
+    if(!f.worse&&s.isch>=80){f.worse=s.t;log("顔色がさらに悪くなり、血圧が下がってきた。","turn")}
+    if(!f.pained&&f.analg!=null&&s.t===f.analg+4){f.pained=1;log("痛みが少し和らぎ、呼吸が落ち着いた。","good")}
+    if(v.sbp<42)return"arrest";
+    if(s.t>=180)return"timeout";
+  },
+  block(s,id){
+    const f=s.f,v=this.vit(s);
+    const d=s.did;
+    if(id==="revasc"||id==="ope"){
+      if(!f.cta&&!(id==="ope"&&f.perit))return"画像がないままでは動けない。どこが詰まっているか分からない。";
+      if(id==="revasc"&&d.call_ivr==null)return"血管内治療のできる医師を、まだ呼んでいない。";
+      if(id==="ope"&&d.call_surg==null)return"外科医を、まだ呼んでいない。";
+      if(s.seen.ex_abd==null)return"「お腹を診ていないのですか」と聞き返された。先に腹部を診察する。";
+      if(f.iv==null)return"静脈路がない。このまま運ぶことはできない。";
+    }
+    if(id==="icu"&&(v.sbp<70||f.perit))return f.perit?"集中治療医「お腹が板のように硬い。入室させる前に、外科と相談してください」":`集中治療医「収縮期血圧が${v.sbp} mmHgです。先に立て直しましょう」`;
+    if(id==="home"&&(v.sbp<100||f.perit||s.lac>=4))return"看護師「この状態で帰せますか」と確認された。歩いて帰れる状態ではない。";
+    if((id==="revasc"||id==="ope")&&v.sbp<60)return`麻酔科医「収縮期血圧が${v.sbp} mmHgです。先に少し立て直しましょう」`;
+    if(id==="ct_cta"&&f.cta)return"すでに造影CTを撮っている。";
+    if(["cryst","analg","abx","hep","nad","buscopan","ppi"].includes(id)&&s.inf.some(x=>x.id===id&&x.to>s.t))return"前に頼んだ分が、まだ入り終わっていない。";
+    return"";
+  },
+  start(s,id,log){
+    const f=s.f,v=this.vit(s);
+    if(id==="cryst")f.fl=(f.fl||0)+500;
+    if(id==="analg")f.analg??=s.t;
+    if(id==="abx")f.abx??=s.t;
+    if(id==="hep")f.hep??=s.t;
+    if(id==="nad")f.nad??=s.t;
+    if((id==="ct_cta"||id==="ct_plain")&&!f.moved){f.moved=s.t;
+      if(v.sbp<85&&!f.fl){f.unsafe=s.t;f.ua=v.sbp;log("立て直す前にCT室へ移動した。移動中も血圧は下がり続けている。","turn")}}
+    if(id==="revasc"||id==="ope"){f.go=id;f.peritGo=f.perit??null;f.goAt=s.t}
+  },
+  done(s,id,log){
+    const f=s.f,inf=(ml,min)=>s.inf.push({id,ml:ml/min,from:s.t,to:s.t+min});
+    for(const k of["mon","o2","ngt","foley","iv"])if(id===k&&f[k]==null)f[k]=s.t||1;
+    if(id==="cryst")inf(500,8);
+    if(id==="ct_plain")f.ctp??=s.t;
+    if(id==="ct_cta")f.cta??=s.t;
+    if(id==="home")return"home";
+    if(id==="icu")return"icu";
+    if(id==="revasc"||id==="ope"){f.reperf=s.t;
+      const pg=f.peritGo!=null;
+      return id==="ope"?(pg?"ope":"ope_early"):(pg?"revasc_late":"revasc")}
+  },
+  infuse(s,log){for(const i of s.inf)if(s.t>i.from&&s.t<=i.to)s.vol+=i.ml},
+  text(s,x){
+    const f=s.f,v=this.vit(s),i=s.isch;
+    return({
+      abc:()=>`気道は保たれている。呼吸数${v.rr}/分、SpO₂ ${v.sp}%、体温${v.temp}℃。血圧${v.sbp}/${v.dbp} mmHg、脈拍${v.hr}/分で不整。意識は${v.gcs==="E4V5M6"?"清明":v.gcs==="E3V4M5"?"呼びかけで開眼するが受け答えがあいまい":"痛み刺激でわずかに反応するのみ"}（${v.gcs}）。`+
+        (v.sbp<90?"手足は冷たく、毛細血管再充満時間は4秒。":"手足はやや冷たく、毛細血管再充満時間は3秒。")+`体温${v.temp}℃。`,
+      abd:()=>f.perit?"お腹全体が板のように硬い。どこを押しても強く痛がり、手を離すときにも痛みが強くなる。腸の音は聞こえない。":
+        i>=58?"お腹は少し張ってきた。全体に軽い圧痛はあるが、筋性防御ははっきりしない。腸の音は弱い。痛がり方の強さに比べると、所見は乏しい。":
+        "お腹は平坦で軟らかい。全体に軽い圧痛があるだけで、筋性防御も反跳痛もない。腸の音はむしろよく聞こえる。これほど痛がっているわりに、触った所見は乏しい。",
+      chest:()=>`呼吸音は清で、左右差はない。心音は不整で、心雑音ははっきりしない。心拍数は${v.hr}/分。`,
+      pulse:()=>"両足の背足動脈は触れる。左右差はなく、皮膚の色も悪くない。手足に斑状の変色はない。",
+      rectal:()=>i>=70?"直腸内に便はわずかで、手袋に暗赤色の便が少量付着した。":"直腸内に便はわずかで、手袋に明らかな血液は付かない。便潜血を提出した。目に見える血便が出るのは一部なので、出ないことは否定の根拠にならない。",
+      gas:()=>`pH ${(7.42-s.lac*.021).toFixed(2)}、PaCO₂ ${Math.round(cap(38-s.lac*1.1,24,44))} mmHg、HCO₃⁻ ${Math.round(cap(24-s.lac*1.3,8,26))} mmol/L、乳酸 ${s.lac.toFixed(1)} mmol/L、Hb 13.6 g/dL、K ${(4.2+s.isch*.006).toFixed(1)} mEq/L。`,
+      lab:()=>`白血球 ${Math.round(12000+s.isch*90).toLocaleString()}/μL、Hb 13.6 g/dL、血小板 24万/μL。CRP 0.8 mg/dL。Cr 1.3 mg/dL、尿素窒素 28 mg/dL。AST 34、ALT 26 U/L。アミラーゼ 248 U/L（基準上限の約2倍）。Dダイマー 6.8 μg/mL。`,
+      ecg:()=>`心房細動。心拍数は${v.hr}/分。ST部分の上昇や明らかな虚血性変化はない。`,
+      us:()=>`腹部大動脈に瘤や解離はない。胆嚢に腫大と壁肥厚はなく、胆石も見えない。水腎症もない。腸管ガスが多く、腸の血流は評価できない。腹水は${i>=55?"少量ある":"ほとんどない"}。`,
+      ctp:()=>`腸管の軽い拡張がある。遊離ガス、腹水の貯留、胆嚢や尿路の異常は指摘できない。${i>=65?"腸管壁の一部が薄くなって見える。":""}造影していないため、血管の評価はできない。`,
+      cta:()=>`上腸間膜動脈の起始部から約4 cmの位置で、造影剤の流れが途絶している。石灰化は乏しく、境界のはっきりした充満欠損である。${f.perit?"支配領域の腸管壁は造影されず、壁内と門脈内にガスが見える。":i>=58?"支配領域の腸管壁の造影が弱い。腸管の拡張がある。":"支配領域の腸管壁は、まだ造影されている。"}腹部大動脈に解離はない。`,
+      wait:()=>`${f.perit?"お腹の張りが強くなり、ぐったりしている。":"痛みは続いており、落ち着かない様子である。"}血圧${v.sbp}/${v.dbp} mmHg、脈拍${v.hr}/分、呼吸数${v.rr}/分。`+(s.did.gas!=null?`このとき測り直した乳酸は${s.lac.toFixed(1)} mmol/L。`:"")
+    })[x]()
+  },
+  ok(s,k){const f=s.f,d=s.did;return({
+    mon:f.mon!=null, iv:f.iv!=null, abd:s.seen.ex_abd!=null,
+    pain:f.analg!=null, why:(d.hx_past!=null||d.hx_drug!=null)&&s.seen.ex_abd!=null,
+    cta:f.cta!=null, fluid:f.fl>0, team:d.call_surg!=null||d.call_ivr!=null,
+    end:false})[k]},
+  sum(s){const v=this.vit(s);return `終了時 血圧${v.sbp}/${v.dbp} mmHg、脈拍 ${v.hr}/分、乳酸 ${s.lac.toFixed(1)} mmol/L`},
+  afterh:()=>"血流を戻したあとに考えること",
+  rest(s){const v=this.vit(s),o=[];
+    if(v.sbp<90)o.push(`収縮期血圧が${v.sbp} mmHgと低い`);
+    if(s.lac>=4)o.push(`乳酸が${s.lac.toFixed(1)} mmol/Lと高い`);
+    if(s.f.perit)o.push("腹膜刺激症状が出ている");
+    return o},
+  why(s){
+    const f=s.f,fine=s.end==="revasc"||s.end==="ope_early",o=fine?[]:this.rest(s);
+    if(f.cta==null)o.push("造影CTを撮らなかった");
+    else if(f.cta>40)o.push(`造影CTまでに${f.cta}分かかった`);
+    if(f.analg==null)o.push("痛み止めを使わなかった");
+    if(!f.fl)o.push("急速輸液を行わなかった");
+    if(s.end==="home")o.push("原因を確かめないまま帰した");
+    return o},
+  tail(s){const f=s.f;
+    return s.end==="revasc"?"腸を残せる見込みが高い。再灌流による障害に備え、集中治療室で経過を追う。":
+      s.end==="ope"?"腸切除が必要になった。24〜48時間後に再度開けて、残した腸が生きているかを確かめる。":
+      s.end==="revasc_late"?"血流は戻したが、すでに壊死した腸は残っている。腹腔内を見ていないため、開腹して腸の生死を確かめる必要がある。":
+      s.end==="ope_early"?"腸が戻りうるうちに血流を戻せた。ただし動脈の詰まりだけが問題で腹膜刺激症状がない段階なら、血管内治療のほうが先の選択肢とされている。":
+      s.end==="home"?"この帰宅のあと、腸管壊死が進む。見逃した場合の死亡率は50%を超える。":
+      s.end==="icu"?"場所を変えただけで、腸への血流は戻っていない。集中治療室に入れても、血管が詰まったままでは時間とともに腸が壊死する。":
+      s.end==="arrest"?"血流が戻らないまま循環が破綻した。":
+      s.end==="timeout"?"方針が決まらないうちに、腸が戻らないところまで進んだ。":""},
+  mark(s,k,x){
+    if(k.key==="end"&&x.t==null&&(s.end==="home"||s.end==="icu"))x.label+="（血流を戻す方針に至らなかった）";
+    return""},
+  more(s,c){const o=[],f=s.f,
+    add=(g,k,a="",b="",t=null)=>{const[l,n,ev]=c.notes[k];o.push([g,l,n.replace("{a}",a).replace("{b}",b),ev,t])};
+    if(f.cta==null)add("bad","noct");
+    else{
+      if(f.ctp!=null&&f.ctp<f.cta)add("mix","ctplain","","",f.ctp);
+      if(f.cta>40)add("bad","ctlate",f.cta,"",f.cta);
+    }
+    if(f.analg==null)add("bad","nopain");
+    if(f.unsafe!=null)add("bad","unstable","","",f.unsafe);
+    if(s.did.hx_meal==null)add("mix","nomeal");
+    if((f.fl||0)>=2500)add("bad","fluidover","","",f.over);
+    if(f.go){
+      if(f.peritGo!=null)add(f.go==="ope"?"ok":"bad",f.go==="ope"?"surgok":"ivrbad","","",s.first[f.go]);
+      else add(f.go==="revasc"?"ok":"mix",f.go==="revasc"?"ivrok":"openearly","","",s.first[f.go]);
+    }
+    if(s.end==="revasc"||s.end==="ope_early")add("ok","early");
+    else if(f.perit)add("mix","late","","",f.perit);
+    return o},
+},
+"sim-004":{
+  // sep=敗血症の進み具合（0〜100、60で重症 Grade III）、vol=循環血液量、bil=総ビリルビン
+  init:()=>({sep:30,vol:3900,lac:2.1,bil:4.2,fl:0}),
+  vit(s){
+    const f=s.f,p=s.sep;
+    const vq=s.vol>4000?4000+(s.vol-4000)*.28:s.vol;
+    const sbp=Math.round(cap(136-(4200-vq)*.028-Math.max(0,p-34)*.95+(f.nad?16:0),20,175));
+    const hr=Math.round(cap(88+p*.55+(4200-s.vol)*.004-(f.cool?6:0),55,165));
+    const po=this.pao2(s);
+    const sp=Math.round(cap(100/(23400/(po**3+150*po)+1)-((f.fl||0)>=3000?1:0),60,99));
+    const rr=Math.round(cap(17+p*.16+s.lac*.7,12,40));
+    const temp=(f.cool?37.2+p*.016:38.0+p*.028).toFixed(1);
+    const gcs=p>=78?"E2V2M4":p>=60?"E3V4M5":"E4V5M6";
+    return{sbp,dbp:Math.round(sbp*.56),hr,sp,rr,gcs,temp};
+  },
+  warm(s){const v=this.vit(s);return v.sbp>=100&&s.sep<58},
+  // 重症度（TG18）：Grade III の臓器障害の数と、Grade II の条件の数
+  gr3(s){const f=s.f,v=this.vit(s),o=[];
+    if(f.nad&&v.sbp-16<90)o.push("ノルアドレナリンを要する低血圧");
+    if(v.gcs!=="E4V5M6")o.push("意識障害");
+    if(this.pf(s)<300)o.push("PaO₂/FiO₂比 "+this.pf(s));
+    if(this.cr(s)>2.0)o.push("クレアチニン "+this.cr(s).toFixed(1)+" mg/dL");
+    if(this.inr(s)>1.5)o.push("PT-INR "+this.inr(s).toFixed(2));
+    if(this.plt(s)<10)o.push("血小板 "+this.plt(s).toFixed(1)+"万/mm³");
+    return o},
+  gr2(s){const v=this.vit(s),o=["75歳以上（78歳）"];
+    if(this.wbc(s)>12000||this.wbc(s)<4000)o.push("白血球 "+this.wbc(s).toLocaleString()+"/μL");
+    if(+v.temp>=39)o.push("体温 "+v.temp+"℃");
+    if(s.bil>=5)o.push("総ビリルビン "+s.bil.toFixed(1)+" mg/dL");
+    if(this.alb(s)<2.8)o.push("アルブミン "+this.alb(s).toFixed(1)+" g/dL");
+    return o},
+  grade(s){return this.gr3(s).length?"III":this.gr2(s).length>=2?"II":"I"},
+  wbc(s){return Math.round((13200+s.sep*110)/100)*100},
+  cr(s){return 0.9+Math.max(0,s.sep-40)*.035},
+  inr(s){return 1.12+Math.max(0,s.sep-40)*.012},
+  plt(s){return Math.max(3.5,19-Math.max(0,s.sep-38)*.22)},
+  alb(s){return 3.2-Math.max(0,s.sep-40)*.011},
+  pf(s){return Math.round(cap(430-s.sep*2.1,90,460))},
+  pao2(s){return Math.round(cap(this.pf(s)*(s.f.o2?.28:.21),42,115))},
+  hco3(s){return cap(24-s.lac*1.2,8,26)},
+  paco2(s){return cap(37-s.lac*1.0,24,44)},
+  ph(s){return 6.1+Math.log10(this.hco3(s)/(0.03*this.paco2(s)))},
+  minute(s,log){
+    const f=s.f;
+    // 抗菌薬は進行をゆるめる。オピオイドは胆道の圧を上げる。輸液の入れすぎも不利に働く
+    if(!f.drain)s.sep=cap(s.sep+.40-(f.abx!=null?.13:0)+(f.opi!=null?.08:0)+((f.fl||0)>=3000?.10:0),0,100);
+    s.vol-=.9+s.sep*.10;
+    s.lac+=(cap(.9+s.sep*.062,.8,12)-s.lac)/16;
+    s.bil+=.016;
+    const v=this.vit(s);
+    if(!f.gr3&&this.grade(s)==="III"){f.gr3=s.t;log(`受け答えがあいまいになり、ぐったりしてきた。重症（Grade III）の条件を満たした。${this.gr3(s).join("、")}。`,"turn")}
+    if(!f.chill&&s.t===6){f.chill=1;log("全身をがたがた震わせる悪寒が再び現れた。","turn")}
+    if(!f.pained&&(f.acet!=null||f.opi!=null||f.nsaid!=null)&&s.t===(Math.min(...[f.acet,f.opi,f.nsaid].filter(x=>x!=null))+4)){f.pained=1;
+      const anti=f.acet!=null||f.nsaid!=null;if(anti)f.cool=1;
+      log(anti?"痛みが和らぎ、熱も少し下がって、呼吸が落ち着いた。":"痛みが和らぎ、呼吸が落ち着いた。熱は変わらない。","good")}
+    if(v.sbp<45)return"arrest";
+    if(s.t>=180)return"timeout";
+  },
+  block(s,id){
+    const f=s.f,v=this.vit(s),d=s.did;
+    if(id==="ercp"||id==="ptbd"){
+      if(s.seen.us_abd==null&&s.seen.ct_abd==null)return"胆道を画像で見ていない。何を根拠に管を入れるのかと聞き返された。";
+      if(s.seen.lab==null)return"「重症度と凝固の値を教えてください」と言われた。採血の結果がまだ出ていない。";
+      if(s.seen.ex_abc==null)return"意識と気道の確認（ABC）を、まだ自分の目でしていない。重症度をつけられないまま運ぶことになる。";
+      if(id==="ercp"&&d.call_gi==null)return"内視鏡のできる医師を、まだ呼んでいない。";
+      if(id==="ptbd"&&d.call_ir==null)return"経皮でできる医師を、まだ呼んでいない。";
+      if(f.iv==null)return"静脈路がない。このまま処置室へは運べない。";
+      if(v.sbp<60)return`収縮期血圧が${v.sbp} mmHgです、と言われた。先に少し立て直す。`;
+    }
+    if(id==="home"&&(v.sbp<110||s.sep>=42||f.gr3))return"看護師「熱も黄疸も続いています。本当に帰せますか」と確認された。";
+    if(id==="abx_only"&&f.gr3)return"病棟師長「この状態を一般病棟では見られません」と断られた。";
+    if(id==="icu"&&v.sbp>=110&&!f.gr3)return"集中治療医「まだ血圧も意識も保たれています。先に胆汁を抜く相談をしましょう」";
+    if(id==="ct_abd"&&f.ct)return"すでに造影CTを撮っている。";
+    if(["cryst","abx","acet","opi","nsaid","buscopan","nad","vitk","steroid"].includes(id)&&s.inf.some(x=>x.id===id&&x.to>s.t))return"前に頼んだ分が、まだ入り終わっていない。";
+    return"";
+  },
+  start(s,id,log){
+    const f=s.f;
+    if(id==="cryst")f.fl=(f.fl||0)+500;
+    if(id==="abx"){f.abx??=s.t;if(s.did.bcx==null&&f.cultwarn==null)f.cultwarn=s.t}
+    for(const k of["acet","opi","nsaid","nad","vitk"])if(id===k)f[k]??=s.t;
+    if(id==="ercp"||id==="ptbd"){f.go=id;f.gradeGo=this.grade(s);f.goAt=s.t}
+  },
+  done(s,id,log){
+    const f=s.f,inf=(ml,min)=>s.inf.push({id,ml:ml/min,from:s.t,to:s.t+min});
+    for(const k of["mon","o2","foley","iv","npo"])if(id===k&&f[k]==null)f[k]=s.t||1;
+    if(id==="cryst")inf(500,8);
+    if(id==="ct_abd")f.ct??=s.t;
+    if(id==="bcx")f.bcx??=s.t;
+    if(id==="home")return"home";
+    if(id==="abx_only")return"abx";
+    if(id==="icu")return"icu";
+    if(id==="ercp"||id==="ptbd"){f.drain=s.t;return f.gradeGo==="III"?"drain_late":(f.abx==null?"drain_noabx":"drain")}
+  },
+  infuse(s,log){for(const i of s.inf)if(s.t>i.from&&s.t<=i.to)s.vol+=i.ml},
+  text(s,x){
+    const f=s.f,v=this.vit(s),p=s.sep;
+    return({
+      abc:()=>`気道は保たれている。呼吸数${v.rr}/分、SpO₂ ${v.sp}%、体温${v.temp}℃。血圧${v.sbp}/${v.dbp} mmHg、脈拍${v.hr}/分で整。意識は${v.gcs==="E4V5M6"?"清明":v.gcs==="E3V4M5"?"呼びかけで開眼するが受け答えがあいまい":"痛み刺激でわずかに反応するのみ"}（${v.gcs}）。`+
+        (v.sbp<100?"手足は温かいが、毛細血管再充満時間は3秒とやや延びている。":"手足は温かい。"),
+      abd:()=>`右の肋骨の下に圧痛がある。${p>=60?"やや張ってきたが、":""}筋性防御も反跳痛もない。肝臓を押すと痛がる。胆のうは触れない。腸の音は保たれている。`,
+      skin:()=>`眼球結膜が明らかに黄色い。皮膚も${s.bil>=5?"全身が":"顔と胸が"}黄色みを帯びている。${this.plt(s)<10?"前腕に点状出血が散らばっている。":"紫斑や点状出血はない。"}`,
+      lab:()=>`白血球 ${this.wbc(s).toLocaleString()}/μL、Hb 12.4 g/dL、血小板 ${this.plt(s).toFixed(1)}万/mm³。CRP ${(7.2+p*.12).toFixed(1)} mg/dL。総ビリルビン ${s.bil.toFixed(1)} mg/dL（直接 ${(s.bil*.72).toFixed(1)}）。ALP ${Math.round(540+p*4)} U/L（基準上限 340）、γGTP ${Math.round(310+p*3)} U/L（基準上限 48）、AST ${Math.round(180+p*2)} U/L、ALT ${Math.round(160+p*2)} U/L。アミラーゼ 118 U/L。Cr ${this.cr(s).toFixed(2)} mg/dL、尿素窒素 ${Math.round(22+p*.3)} mg/dL。アルブミン ${this.alb(s).toFixed(1)} g/dL（基準下限 4.0）。PT-INR ${this.inr(s).toFixed(2)}。`,
+      gas:()=>`pH ${this.ph(s).toFixed(2)}、PaCO₂ ${Math.round(this.paco2(s))} mmHg、HCO₃⁻ ${Math.round(this.hco3(s))} mmol/L、乳酸 ${s.lac.toFixed(1)} mmol/L、PaO₂ ${this.pao2(s)} mmHg（${f.o2?"酸素2 L/分":"室内気"}、P/F比 ${this.pf(s)}）。`,
+      bcx:()=>"好気・嫌気の2セットを、別の場所から採って提出した。"+(f.abx!=null?"ただし、すでに抗菌薬が入ったあとである。":"抗菌薬の前に採れた。"),
+      us:()=>`総胆管が11 mmに拡張している。下端に音響陰影を伴う高エコーの構造物があり、結石を疑う。肝内胆管も軽度に拡張している。胆のうは腫大しているが、壁の肥厚ははっきりせず、Murphy徴候も陽性ではない。腹水はない。`,
+      ct:()=>`総胆管が拡張し、下端に高吸収の結石を認める。肝内胆管も拡張している。胆管壁は造影され、周囲の脂肪織に軽い濃度上昇がある。肝膿瘍や遊離ガスはない。膵臓の腫大もない。`,
+      mrcp:()=>`総胆管下端に8 mmの充満欠損があり、結石として矛盾しない。総胆管は12 mmに拡張。膵管の拡張はない。（撮影と読影に35分かかった）`,
+      cxr:()=>"心陰影は正常範囲。肺野に明らかな浸潤影はない。横隔膜下の遊離ガスもない。",
+      abx:()=>"広域の抗菌薬を点滴で始めた。"+(s.did.bcx==null?"血液培養はまだ採っていない。":""),
+      opi:()=>"オピオイドの鎮痛薬を静注した。しばらくして痛みは和らいだ。",
+      nad:()=>"少量から持続投与を始めた。血圧は上がったが、この薬を要する低血圧そのものが、重症（Grade III）の条件である。",
+      wait:()=>`${f.gr3?"ぐったりして、呼びかけへの反応が鈍い。":"つらそうだが、受け答えはできている。"}血圧${v.sbp}/${v.dbp} mmHg、脈拍${v.hr}/分、体温${v.temp}℃、呼吸数${v.rr}/分。`+(s.did.gas!=null?`このとき測り直した乳酸は${s.lac.toFixed(1)} mmol/L。`:"")
+    })[x]()
+  },
+  ok(s,k){const f=s.f,d=s.did;return({
+    mon:f.mon!=null, iv:f.iv!=null,
+    dx:d.lab!=null&&(s.seen.us_abd!=null||s.seen.ct_abd!=null),
+    cult:d.bcx!=null, abx:f.abx!=null, fluid:f.fl>0,
+    grade:s.seen.lab!=null,
+    drain:d.call_gi!=null||d.call_ir!=null,
+    end:false})[k]},
+  sum(s){const v=this.vit(s);return `終了時 血圧${v.sbp}/${v.dbp} mmHg、脈拍 ${v.hr}/分、体温 ${v.temp}℃、重症度 Grade ${this.grade(s)}`},
+  afterh:()=>"胆汁を抜いたあとに考えること",
+  rest(s){const v=this.vit(s),o=[];
+    if(v.sbp<90)o.push(`収縮期血圧が${v.sbp} mmHgと低い`);
+    if(s.lac>=4)o.push(`乳酸が${s.lac.toFixed(1)} mmol/Lと高い`);
+    const g=this.gr3(s);if(g.length)o.push("臓器障害が出ている（"+g.join("、")+"）");
+    return o},
+  why(s){
+    const f=s.f,fine=s.end==="drain",o=fine?[]:this.rest(s);
+    if(f.drain==null)o.push("胆汁を抜かなかった");
+    else if(f.gradeGo==="III")o.push(`重症に落ちてからのドレナージになった（判断まで${f.goAt}分）`);
+    if(f.abx==null)o.push("抗菌薬を使わなかった");
+    if(s.did.bcx==null)o.push("血液培養を採らなかった");
+    if(s.end==="home")o.push("原因を確かめないまま帰した");
+    return o},
+  tail(s){
+    return s.end==="drain"?"重症化する前に感染源を断てた。培養の結果を見て抗菌薬を絞り、結石の処置は落ち着いてから行う。":
+      s.end==="drain_late"?"重症（Grade III）に落ちてからのドレナージになった。集中治療室で呼吸と循環を支えながら、できるだけ早く胆汁を抜く。様子を見る段階ではない。":
+      s.end==="drain_noabx"?"感染源は断てた。ただし抗菌薬とドレナージは治療の2本柱で、片方が抜けていた。処置の刺激で菌が血のなかに散ることもあるため、処置の前に始めておきたい。":
+      s.end==="abx"?"抗菌薬は胆汁のなかの圧を下げない。入院後も感染は進み、結局は夜間に緊急のドレナージとなる。":
+      s.end==="icu"?"場所を変えただけで、感染源はそのままである。臓器を支えることと、胆汁を抜くことは、どちらかではなく同時に進める。":
+      s.end==="home"?"この帰宅のあと、数時間で敗血症性ショックとなる。":
+      s.end==="arrest"?"感染源を断てないまま循環が破綻した。":
+      s.end==="timeout"?"方針が決まらないうちに重症化が進んだ。":""},
+  mark(s,k,x){
+    if(k.key==="drain"&&x.t==null&&(s.end==="abx"||s.end==="icu"||s.end==="home"))x.label+="（胆汁を抜く方針に至らなかった）";
+    return""},
+  more(s,c){const o=[],f=s.f,d=s.did,
+    add=(g,k,a="",b="",t=null)=>{const[l,n,ev]=c.notes[k];o.push([g,l,n.replace("{a}",a).replace("{b}",b),ev,t])};
+    if(f.drain==null)add("bad","nodrain");
+    else{
+      if(f.gradeGo==="III")add("mix","drainlate",f.goAt,"",f.goAt);
+      else if(f.goAt>45)add("mix","drainlate",f.goAt,"",f.goAt);
+      else add("ok","earlydrain","","",f.goAt);
+    }
+    if(f.abx==null)add("bad","noabx");
+    else if(f.abx>25)add("mix","abxlate",f.abx,"",f.abx);
+    if(d.bcx==null)add("bad","nocult");
+    else if(f.abx!=null&&s.first.bcx>f.abx)add("bad","cultafter","","",s.first.bcx);
+    if(s.seen.lab!=null)add("ok","graded","","",s.seen.lab);
+    else add("bad","nograde");
+    if(f.opi!=null&&(f.acet==null||f.acet>f.opi))add("mix","opiearly","","",f.opi);
+    if(f.acet==null&&f.opi==null&&f.nsaid==null)add("bad","nopain");
+    if(d.mrcp!=null)add("mix","slowimg","","",d.mrcp);
+    if(f.gr3)add("mix","toIII","","",f.gr3);
+    return o},
+}
+};
 
 function simNew(c){const r=RULES[c.id];return{t:0,f:{},first:{},did:{},seen:{},begin:{},n:{},inf:[],pend:[],log:[],trace:[],help:0,end:null,...r.init()}}
 const simBusy=(s,id)=>s.pend.find(p=>p.x.id===id&&p.k!=="res");
@@ -334,7 +644,9 @@ function simStep(c,s,ids){
     stop=r.minute(s,log);if(!stop)run();mark();
     // 急変したときと出血点が見えたときは、続いている処置はそのままに、次の指示を選べるようにする
     const w=s.pend.find(q=>q.k==="done"&&q.x.id==="watch");
-    if(s.pause||s.log.slice(n0).some(l=>l.kind==="turn"||(w&&l.kind==="good"))){
+    // 行き先を決めたあとは、途中で何が起きてもそこまでやり切る
+    const fin2=s.pend.some(q=>q.x.cat==="診療を終える");
+    if(!fin2&&(s.pause||s.log.slice(n0).some(l=>l.kind==="turn"||(w&&l.kind==="good")))){
       // 変化が起きたら、残りの様子見は打ち切る
       if(w&&!stop){s.pend.splice(s.pend.indexOf(w),1);s.did.watch??=s.t;s.n.watch=(s.n.watch||0)+1;s.seen.watch??=s.t;
         log(`${w.x.label}：変化があったので、そこで様子見をやめた。${r.text(s,"wait")}`,"res","watch")}
@@ -421,7 +733,7 @@ function simReview(){
   const body=sec("ok","できたこと","今回はありません。")+sec("late","遅れたこと・不十分だったこと")+sec("miss","抜けたこと")+sec("bad","不要・危険だったこと")+sec("mix","判断が分かれること");
   const v=RULES[c.id].vit(s),why=RULES[c.id].why(s),rel=c.related.filter(i=>byId[i]);
   $.innerHTML=`<div class="top"><button class="link" id="simhome">症例一覧に戻る</button></div><h1>${esc(c.title)}</h1><p class="verdict ${endOf(c,s.end)[1]}">${esc(endOf(c,s.end)[0])}</p>
-   <p class="sub">経過 ${s.t}分・上級医への相談 ${s.help}回${s.end==="arrest"?"":"・"+RULES[c.id].sum(s)}</p>
+   <p class="sub">経過 ${s.t}分・助言ボタンを使った回数 ${s.help}回${s.end==="arrest"?"":"・"+RULES[c.id].sum(s)}</p>
    ${RULES[c.id].tail(s)?`<p>${esc(RULES[c.id].tail(s))}</p>`:""}
    ${why.length?`<h2>結末に響いたこと</h2><ul>${why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
    <h2>診断</h2><p>${esc(c.dx)}</p><div class="point">${esc(c.pearl)}</div>
