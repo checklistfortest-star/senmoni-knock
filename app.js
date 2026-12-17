@@ -34,7 +34,6 @@ function home(){
   <h2>出題する問題</h2><div class="chips">${Object.entries(FILT).map(([k,l])=>`<button class="chip" data-filt="${k}" aria-pressed="${S.filt===k}">${l}<small>${pick(S.subj,k).length}</small></button>`).join("")}</div>
   <div class="start"><button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}問を始める`:"該当する問題はありません"}</button></div>
   ${n?"":`<p class="sub">別の科目か、「すべて」を選んでください。</p>`}
-  <h2>症例で学ぶ</h2><button class="opt go" data-view="cases"><span>症例シミュレーション<span class="sub">${S.simrun?"診療を途中から再開できます":`${C.length}症例・救急と集中治療の初期対応`}</span></span></button>
   <h2>手を動かして学ぶ</h2><button class="opt go" data-view="vent"><span>人工呼吸器の設定<span class="sub">無料のシミュレーターと教科書（外部サイト）</span></span></button>
   <h2>論文で学ぶ</h2><button class="opt go" data-view="papers"><span>おすすめ論文<span class="sub">集中治療医が紹介した${P.length}本の要点</span></span></button>`;
 }

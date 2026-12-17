@@ -440,7 +440,7 @@ const RULES={"sim-001":{
   warm(s){const v=this.vit(s);return v.sbp>=100&&s.sep<58},
   // 重症度（TG18）：Grade III の臓器障害の数と、Grade II の条件の数
   gr3(s){const f=s.f,v=this.vit(s),o=[];
-    if(f.nad&&v.sbp-16<90)o.push("ノルアドレナリンを要する低血圧");
+    if(f.nad&&f.nadLow)o.push("ノルアドレナリンを要する低血圧");
     if(v.gcs!=="E4V5M6")o.push("意識障害");
     if(this.pf(s)<300)o.push("PaO₂/FiO₂比 "+this.pf(s));
     if(this.cr(s)>2.0)o.push("クレアチニン "+this.cr(s).toFixed(1)+" mg/dL");
@@ -491,7 +491,10 @@ const RULES={"sim-001":{
       if(f.iv==null)return"静脈路がない。このまま処置室へは運べない。";
       if(v.sbp<60)return`収縮期血圧が${v.sbp} mmHgです、と言われた。先に少し立て直す。`;
     }
-    if(id==="home"&&(v.sbp<110||s.sep>=42||f.gr3))return"看護師「熱も黄疸も続いています。本当に帰せますか」と確認された。";
+    if(id==="home"){
+      if(s.seen.lab==null||(s.seen.us_abd==null&&s.seen.ct_abd==null))return"看護師「熱と黄疸がある方です。採血も画像も見ないまま帰すのですか」と確認された。";
+      if(v.sbp<110||f.gr3)return"看護師「この血圧と意識で、歩いて帰れる状態ではありません」と確認された。";
+    }
     if(id==="abx_only"&&f.gr3)return"病棟師長「この状態を一般病棟では見られません」と断られた。";
     if(id==="icu"&&v.sbp>=110&&!f.gr3)return"集中治療医「まだ血圧も意識も保たれています。先に胆汁を抜く相談をしましょう」";
     if(id==="ct_abd"&&f.ct)return"すでに造影CTを撮っている。";
@@ -503,6 +506,7 @@ const RULES={"sim-001":{
     if(id==="cryst")f.fl=(f.fl||0)+500;
     if(id==="abx"){f.abx??=s.t;if(s.did.bcx==null&&f.cultwarn==null)f.cultwarn=s.t}
     for(const k of["acet","opi","nsaid","nad","vitk"])if(id===k)f[k]??=s.t;
+    if(id==="nad"&&f.nadLow==null)f.nadLow=this.vit(s).sbp<90?1:0;
     if(id==="ercp"||id==="ptbd"){f.go=id;f.gradeGo=this.grade(s);f.goAt=s.t}
   },
   done(s,id,log){
@@ -512,9 +516,12 @@ const RULES={"sim-001":{
     if(id==="ct_abd")f.ct??=s.t;
     if(id==="bcx")f.bcx??=s.t;
     if(id==="home")return"home";
-    if(id==="abx_only")return"abx";
+    if(id==="abx_only"){f.abx??=s.t;return"abx"}
     if(id==="icu")return"icu";
-    if(id==="ercp"||id==="ptbd"){f.drain=s.t;return f.gradeGo==="III"?"drain_late":(f.abx==null?"drain_noabx":"drain")}
+    if(id==="ercp"||id==="ptbd"){f.drain=s.t;
+      if(f.gradeGo==="III")return"drain_late";
+      if(f.abx==null)return"drain_noabx";
+      return f.goAt>45?"drain_slow":"drain"}
   },
   infuse(s,log){for(const i of s.inf)if(s.t>i.from&&s.t<=i.to)s.vol+=i.ml},
   text(s,x){
@@ -576,8 +583,9 @@ const RULES={"sim-001":{
     if(f.drain==null)add("bad","nodrain");
     else{
       if(f.gradeGo==="III")add("mix","drainlate",f.goAt,"",f.goAt);
-      else if(f.goAt>45)add("mix","drainlate",f.goAt,"",f.goAt);
-      else add("ok","earlydrain","","",f.goAt);
+      else if(f.goAt>45)add("mix","drainslow",f.goAt,"",f.goAt);
+      else if(s.end==="drain")add("ok","earlydrain",f.goAt,"",f.goAt);
+      else add("mix","drainslow",f.goAt,"",f.goAt);
     }
     if(f.abx==null)add("bad","noabx");
     else if(f.abx>25)add("mix","abxlate",f.abx,"",f.abx);
@@ -587,6 +595,8 @@ const RULES={"sim-001":{
     else add("bad","nograde");
     if(f.opi!=null&&(f.acet==null||f.acet>f.opi))add("mix","opiearly","","",f.opi);
     if(f.acet==null&&f.opi==null&&f.nsaid==null)add("bad","nopain");
+    if((f.fl||0)>=3000)add("mix","fluidover",f.fl);
+    if(f.nad!=null&&!f.nadLow)add("mix","nadneedless","","",f.nad);
     if(d.mrcp!=null)add("mix","slowimg","","",d.mrcp);
     if(f.gr3)add("mix","toIII","","",f.gr3);
     return o},
