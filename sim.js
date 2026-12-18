@@ -673,7 +673,32 @@ const endOf=(c,k)=>c.ends[k]||["（不明）","ng","—"];
 
 // ---- 画面 ----
 // 症例の一覧。先入観を与えないよう、年齢と性別だけを見せる
-function simHome(){$.innerHTML=`<h1>症例シミュレーション</h1><p class="sub">症例を開くと、状況が分かります。</p><div class="start">${C.map(c=>{const n=(S.simlog||[]).filter(x=>x.id===c.id).length,t=S.simrun?.id===c.id?"途中から続ける":n?`${n}回診療済み`:"";return `<button class="opt go" data-sim="${c.id}"><span>${esc(c.who)}${t?`<span class="sub">${t}</span>`:""}</span></button>`}).join("")}</div>`}
+let ckind="";
+function caseHome(){
+  const kind=ckind;
+  // 症例が増えてくるので、まず型を選び、その中に症例を並べる
+  const line=(c,run,log,attr)=>{const n=log.filter(x=>x.id===c.id).length,t=run?.id===c.id?"途中から続ける":n?`${n}回診療済み`:"";
+    return `<button class="opt go" data-${attr}="${c.id}"><span>${esc(c.who)}${t?`<span class="sub">${t}</span>`:""}</span></button>`};
+  const kinds={
+    sim:{title:"急変の対応",lead:"時間が1分ずつ進みます。症例を開くと、状況が分かります。",
+         list:C,run:S.simrun,log:S.simlog||[],attr:"sim"},
+    opd:{title:"外来の新患",lead:"問診から治療まで、自分で段階を進めます。時間は進まず、急変もしません。",
+         list:O,run:S.opdrun,log:S.opdlog||[],attr:"oc"},
+  };
+  if(kinds[kind]){
+    const k=kinds[kind];
+    $.innerHTML=`<button class="back" data-chome="1">← 症例シミュレーション</button>
+    <h1>${k.title}</h1><p class="sub">${k.lead}</p>
+    <div class="start">${k.list.length?k.list.map(c=>line(c,k.run,k.log,k.attr)).join(""):`<p class="sub">まだ症例がありません。</p>`}</div>`;
+    return;
+  }
+  const card=(id,k)=>{const n=k.log.length,r=k.run?"　途中の症例があります":"";
+    return `<button class="opt go" data-ckind="${id}"><span>${k.title}<span class="sub">${k.list.length}例${n?`・${n}回診療済み`:""}${r}</span></span></button>`};
+  $.innerHTML=`<h1>症例シミュレーション</h1>
+  <p class="sub">診る場面が違うので、型を分けています。</p>
+  <div class="start">${card("sim",kinds.sim)}${O.length?card("opd",kinds.opd):""}</div>`;
+}
+
 function simOpen(id){
   const c=simCase(id);if(!c)return;const r=S.simrun;
   const ok=r&&r.id===id&&r.rev===c.rev&&Array.isArray(r.hist)&&r.hist.every(h=>Array.isArray(h)&&h.length&&h.every(i=>i==="help"||c.items.some(x=>x.id===i)));
@@ -769,7 +794,9 @@ function simBack(id){ // 直近の診療の振り返りを開く
 }
 function simClick(b){
   const d=b.dataset;
-  if(d.sim)simOpen(d.sim);
+  if(d.ckind){ckind=d.ckind;render(true)}
+  else if(d.chome){ckind="";render(true)}
+  else if(d.sim){ckind="sim";simOpen(d.sim)}
   else if(d.back)simBack(d.back);
   else if(d.rel)simRel(d.rel);
   else if(d.cat){sim.cat=sim.cat===d.cat?"":d.cat;sim.q="";document.getElementById("simq").value="";simPick()}

@@ -68,3 +68,24 @@ figure{margin:14px 0}.pic{display:block;width:100%;padding:0;border:1px solid va
 .simchart{width:100%;height:auto;display:block}.simchart line{stroke:var(--line)}.simchart text{fill:var(--sub);font-size:11px}.simchart polyline{fill:none;stroke:var(--main);stroke-width:2.5;stroke-linejoin:round}.simchart .turn{fill:var(--ng)}.simchart .good{fill:var(--ok)}
 .h-ok{color:var(--ok)}.h-late,.h-mix{color:var(--new)}.h-miss,.h-bad{color:var(--ng)}
 .verdict.mid{color:var(--new)}
+/* 外来・新患シミュレーション */
+#opdq{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;margin:2px 0 10px}
+#opdsel:not(:empty){margin:8px 0}#opdsel .chip{min-height:36px;padding:2px 10px;font-size:14px;background:var(--soft)}
+#opditems{margin-bottom:4px}
+.steps{display:flex;gap:4px;margin:0 0 14px;font-size:12px}
+.steps .step{flex:1;text-align:center;padding:6px 2px;border-radius:6px;background:var(--soft);color:var(--sub);border-top:3px solid var(--line)}
+.steps .step.now{background:var(--main);color:var(--on);border-top-color:var(--main);font-weight:700}
+.steps .step.done{border-top-color:var(--ok);color:var(--fg)}
+.sheet-wrap{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px}
+.sheet-wrap summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.sheet-wrap h3{font-size:15px;margin:14px 0 2px}
+table.sheet th,table.sheet td{text-align:left;vertical-align:top}
+table.sheet tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+table.sheet th{display:block;width:auto;font-size:13px;color:var(--sub);font-weight:600;padding:0 0 2px;border:none}
+table.sheet td{display:block;padding:0;border:none}
+table.sheet td.num{font-weight:700;font-size:16px}
+table.sheet tr:last-child{border-bottom:none}
+table.sheet tr.total{border-top:2px solid var(--fg);border-bottom:none}table.sheet tr.total td{font-size:20px}
+.refs li{margin-bottom:10px}
+.ev{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+li.g>strong{color:var(--ok)}li.b>strong{color:var(--ng)}

@@ -10,9 +10,9 @@ const KEY="senmoni-quiz-v1",DAY=864e5,STEPS=[1,7,30];
 const $=document.getElementById("app");
 let Q=[],P=[],byId={},version="",view="home",ses=null,ready=false;
 // savedは論文保存機能（将来）のための領域
-const blank=()=>({schema:1,subj:"all",filt:"new",log:[],card:{},reports:[],saved:{},session:null,simlog:[],simrun:null});
+const blank=()=>({schema:1,subj:"all",filt:"new",log:[],card:{},reports:[],saved:{},session:null,simlog:[],simrun:null,opdlog:[],opdrun:null});
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!valid(s))return blank();const n={...blank(),...s};if(!Array.isArray(n.simlog))n.simlog=[];return n}catch{return blank()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!valid(s))return blank();const n={...blank(),...s};if(!Array.isArray(n.simlog))n.simlog=[];if(!Array.isArray(n.opdlog))n.opdlog=[];return n}catch{return blank()}}
 function valid(s){return !!s&&s.schema===1&&Array.isArray(s.log)&&!!s.card&&typeof s.card==="object"&&!Array.isArray(s.card)&&s.log.every(a=>a&&typeof a.id==="string"&&typeof a.ok==="boolean"&&Number.isFinite(a.t))&&Object.values(s.card).every(c=>c&&typeof c.ok==="boolean")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{alert("記録を保存できませんでした。端末の空き容量を確認してください。");return false}}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -93,6 +93,7 @@ function logView(){
   const rows=["all","im",...Object.keys(SUBJ)].map(k=>{const l=S.log.filter(a=>byId[a.id]&&inSubj(byId[a.id],k)),n=l.length,seen=new Set(l.map(a=>a.id)).size,t=Q.filter(q=>inSubj(q,k)).length;return t?`<tr><td>${k==="all"?"全て":k==="im"?"内科":SUBJ[k]}</td><td>${seen}/${t}</td><td>${n?Math.round(l.filter(a=>a.ok).length/n*100)+"%":"–"}</td></tr>`:""}).join("");
   $.innerHTML=`<h1>記録</h1><p class="sub">のべ${S.log.length}回解答</p><table><thead><tr><th>科目</th><th>解いた問題</th><th>正答率</th></tr></thead><tbody>${rows}</tbody></table>
   ${S.simlog.length?`<h2>症例シミュレーション</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${C.map(c=>{const l=S.simlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.title)}</td><td>${l.length}</td><td>${esc(endOf(c,l.at(-1).end)[2])}</td></tr>`:""}).join("")}</tbody></table>`:""}
+  ${(S.opdlog||[]).length?`<h2>外来・新患</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${O.map(c=>{const l=S.opdlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.who)}</td><td>${l.length}</td><td>${l.at(-1).score}点</td></tr>`:""}).join("")}</tbody></table>`:""}
   <h2>バックアップ</h2><p>記録はこの端末だけに保存されます。機種変更の前に書き出してください。</p><div class="row"><button class="btn ghost" id="export">記録を書き出す</button><button class="btn ghost" id="import">記録を読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   ${S.reports.length?`<h2>記録した疑問点</h2><ul>${S.reports.map(r=>`<li>${esc(byId[r.id]?.title||r.id)}：${esc(r.text)}</li>`).join("")}</ul>`:""}`;
 }
@@ -106,13 +107,15 @@ function about(){$.innerHTML=`<h1>使い方</h1>
 let stale=false;function refresh(){if(stale&&view!=="quiz"&&view!=="sim"){stale=false;location.reload();return true}}
 function render(top,arg){if(refresh())return;
   document.body.classList.toggle("quiz",view==="quiz"||view==="sim"&&!sim.review);document.body.classList.toggle("offline",!navigator.onLine);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"?"home":view==="sim"?"cases":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  ({home,quiz,log:logView,about,done,vent,papers,cases:simHome,sim:simView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===(view==="vent"||view==="papers"?"home":view==="sim"||view==="opd"?"cases":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  ({home,quiz,log:logView,about,done,vent,papers,cases:caseHome,sim:simView,opd:opdView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
 function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`shiken-benkyo-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
-async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],simlog:Array.isArray(d.simlog)?d.simlog:[],session:null,simrun:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
+async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],simlog:Array.isArray(d.simlog)?d.simlog:[],opdlog:Array.isArray(d.opdlog)?d.opdlog:[],session:null,simrun:null,opdrun:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(simClick(b))return;
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.ckind||d.chome){simClick(b);return}
+  if(view==="opd"||d.oc||d.oback){if(opdClick(b))return}else if(simClick(b))return;
   if(d.view){view=d.view;render(true)}else if(d.subj){S.subj=d.subj;save();render()}else if(d.filt){S.filt=d.filt;save();render()}
   else if(d.opt){ses.sel=+d.opt;document.querySelectorAll("[data-opt]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("answer").disabled=false}
   else if(d.tab){ses.tab=d.tab;const y=scrollY;render();scrollTo(0,y)}
@@ -122,7 +125,7 @@ document.addEventListener("change",e=>{if(e.target.id==="unsure")ses.unsure=e.ta
 for(const ev of["online","offline"])addEventListener(ev,()=>document.body.classList.toggle("offline",!navigator.onLine));
 async function checkReady(){try{const c=await caches.match("questions.json"),h=await caches.match("index.html"),j=await caches.match("app.js");ready=!!(c&&h&&j&&navigator.serviceWorker.controller)}catch{ready=false}if(view==="home"||view==="about")render()}
 (async()=>{
-  try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;C=(d.cases||[]).filter(c=>RULES[c.id]);P=d.papers||[];version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
+  try{const r=await fetch("questions.json");if(!r.ok)throw 0;const d=await r.json();Q=d.questions;C=(d.cases||[]).filter(c=>RULES[c.id]);O=d.opd||[];P=d.papers||[];version=d.version;byId=Object.fromEntries(Q.map(q=>[q.id,q]));render()}
   catch{$.innerHTML=`<p class="loading">問題を読み込めませんでした。ネットに接続して、もう一度開いてください。</p>`;return}
   if("serviceWorker"in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller;
     sw.addEventListener("controllerchange",()=>{if(had){stale=true;refresh()}had=true;checkReady()});
