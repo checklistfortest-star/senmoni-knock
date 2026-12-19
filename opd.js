@@ -163,8 +163,29 @@ function opdResetSel(){opd.fsel=[...(opd.h.fr||[])]}
 function opdSetTx(){if(!opd.sel.length)return;opd.h.tx=opd.sel;opd.sel=[];opd.s=opdPlay(opd.c,opd.h);opdFinish()}
 
 // ── 所見まとめ ────────────────────────────────────────
+// 検査の画像。診療中は画像だけを出し、読み方と出典は振り返りで開く。
+// 読み方を先に見せると、自分で読む練習にならない。
+function opdFig(m,reveal){
+  if(!m)return "";
+  return `<figure class="opdfig"><button class="pic" data-ozoom="${esc(m.src)}" aria-label="画像を拡大する">
+  <img src="${esc(m.src)}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" loading="lazy"></button>
+  <figcaption>${esc(m.alt)}<span>タップで拡大</span></figcaption>
+  ${reveal?`<div class="read"><h3>画像の読み方</h3><p>${esc(m.read)}</p>
+  <p class="sub">${m.credit
+    ?`画像：${esc(m.credit)}（<a href="${esc(m.lic)}" target="_blank" rel="noopener">${esc(m.licname)}</a>）。${esc(m.mod)}。<a href="${esc(m.url)}" target="_blank" rel="noopener">出典を開く</a><br>この症例は創作で、画像の患者さんとは別の方です。`
+    :esc(m.own)}</p></div>`:""}</figure>`;
+}
+function opdZoom(src){
+  const d=document.createElement("dialog");d.className="zoom";
+  d.innerHTML=`<button class="btn ghost" autofocus>閉じる</button><div><img src="${esc(src)}" alt=""></div>`;
+  d.addEventListener("close",()=>d.remove());
+  d.querySelector("button").onclick=()=>d.close();
+  d.querySelector("img").onclick=e=>e.target.classList.toggle("big");
+  document.body.append(d);d.showModal();
+}
 function opdSheet(c,s,open){
-  const rows=(ids,key,get)=>ids.map(i=>{const x=opdById(c,key,i);return x?`<tr><th>${esc(x.label)}</th><td>${esc(get(x))}</td></tr>`:""}).join("");
+  const rows=(ids,key,get)=>ids.map(i=>{const x=opdById(c,key,i);
+    return x?`<tr><th>${esc(x.label)}</th><td>${esc(get(x))}${key==="tests"?opdFig(x.img,false):""}</td></tr>`:""}).join("");
   const hx=s.hx.length?`<h3>問診と診察で分かったこと</h3><table class="sheet">${rows(s.hx,"hx",x=>x.text)}</table>`:`<p class="sub">まだ何も聞いていません。</p>`;
   const te=s.rounds.map((r,n)=>`<h3>検査の結果（${n+1}回目）</h3><table class="sheet">${rows(r,"tests",x=>x.result)}</table>`).join("");
   return `<details class="sheet-wrap"${open?" open":""}><summary>これまでに分かったこと（${s.hx.length+s.tests.length}項目）</summary>${hx}${te}</details>`;
@@ -259,6 +280,8 @@ function opdReview(){
   const badt=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.w<0&&!x.wait);
   const dull=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=0&&x.w<=3);
   const extra=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=4);
+  // 診療中に見た画像。読み方と出典は、ここで初めて開く。
+  const shot=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.img);
   const keymiss=c.tests.filter(x=>x.core&&!s.tests.includes(x.id));
   const fsel=g.fsel;
   const frkeep=c.frames.filter(x=>x.ok===1&&fsel.includes(x.id)&&x.cat===c.fcats[1]);
@@ -315,7 +338,10 @@ function opdReview(){
   ${miss.length?`<h3>聞けていないこと</h3><ul>${miss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">返ってきたはずの答え：${esc(x.text)}</span></li>`).join("")}</ul>`:`<p>重要な項目はすべて押さえられていました。</p>`}
 
   <h2>検査</h2>
-  ${keymiss.length?`<h3>出すべきだったもの</h3><ul>${keymiss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">結果：${esc(x.result)}</span></li>`).join("")}</ul>`:`<p>診断に要る検査は出せていました。</p>`}
+  ${shot.length?`<h3>見た画像</h3>
+  <p class="sub">診療中は画像だけを出していました。ここで読み方と出典を開きます。自分がどこを見たか、見落としがなかったかを確かめてください。</p>
+  ${shot.map(x=>`<p><strong>${esc(x.label)}</strong></p>${opdFig(x.img,true)}`).join("")}`:""}
+  ${keymiss.length?`<h3>出すべきだったもの</h3><ul>${keymiss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">結果：${esc(x.result)}</span>${opdFig(x.img,true)}</li>`).join("")}</ul>`:`<p>診断に要る検査は出せていました。</p>`}
   ${waitsel.length?`<h3>時間を置いた判断（${waitsel.reduce((n,x)=>n+x.w,0)}点）</h3>
   <p class="sub">腎機能は1点の値より推移のほうが多くを語ります。だから「待って推移を見る」は、外来では正しい手でもあります。分かれ目は、待つ間に取り返しのつかない変化が起きるかどうかです。</p>
   <ul>${waitsel.map(x=>`<li class="${x.w<0?"b":"g"}"><strong>${esc(x.label)}</strong>（${x.w>0?"+":""}${x.w}点）：${esc(x.note)}${ev(x.ev)}<br><span class="sub">返ってきた推移：${esc(x.result)}</span></li>`).join("")}</ul>`:""}
@@ -340,6 +366,7 @@ function opdClick(b){
   if(d.ocat){opd.cat=opd.cat===d.ocat?"":d.ocat;opd.q="";const q=document.getElementById("opdq");if(q)q.value="";opdPick();return true}
   if(d.oc){ckind="opd";opdOpen(d.oc);return true}
   if(d.oback){opdBack(d.oback);return true}
+  if(d.ozoom){opdZoom(d.ozoom);return true}
   if(d.ofr){
     opd.fsel=opd.fsel||[];
     const i=opd.fsel.indexOf(d.ofr);if(i>=0)opd.fsel.splice(i,1);else opd.fsel.push(d.ofr);

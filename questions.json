@@ -1,5 +1,5 @@
 {
- "version": "2026-12-19.3",
+ "version": "2026-12-19.4",
  "questions": [
   {
    "id": "gi-001",
@@ -9422,7 +9422,8 @@
      "note": "正球性貧血と血小板増多は、慢性の炎症でよく見る組み合わせ。好酸球が増えていないことは、同じ仲間の別の型から遠ざける。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "chem",
@@ -9434,7 +9435,8 @@
      "note": "3か月前に0.81だったクレアチニンが1.82。この速さの腎機能低下は、様子を見てよいものではない。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "crp",
@@ -9446,7 +9448,8 @@
      "note": "強い全身性の炎症があることを示す。どの病気かは分からないが、「様子を見る」という選択を否定する。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "coag",
@@ -9458,7 +9461,8 @@
      "note": "生検を予定するなら必要になる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "hba1c",
@@ -9470,7 +9474,8 @@
      "note": "神経症状と腎障害の原因として糖尿病を外す。またステロイドを始める前の基準値になる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "tsh",
@@ -9482,7 +9487,8 @@
      "note": "体重減少の鑑別として理にかなう。点は引かない。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "spep",
@@ -9494,7 +9500,8 @@
      "note": "高齢者の腎障害と貧血では、形質細胞の病気を外しておく必要がある。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "wait1w",
@@ -9506,7 +9513,8 @@
      "note": "推移を見ること自体は外来の基本で、腎機能は1点の値より推移のほうが多くを語る。だがそれは、待っても失われないものを相手にしているときの話である。この患者はすでに赤血球円柱と急速な腎機能低下がそろっており、半月体形成性糸球体腎炎が進行している。半月体は線維化すれば戻らない。この1週間で失ったネフロンは返ってこず、神経も1本増えた。待つか待たないかを決めるのは、検査結果が出そろったかどうかではなく、待つ間に不可逆な変化が起きるかどうかである。",
      "ev": [],
      "core": false,
-     "wait": true
+     "wait": true,
+     "img": null
     },
     {
      "id": "wait1m",
@@ -9520,7 +9528,8 @@
       "eular2022"
      ],
      "core": false,
-     "wait": true
+     "wait": true,
+     "img": null
     },
     {
      "id": "sil2r",
@@ -9532,7 +9541,8 @@
      "note": "発熱・体重減少・多臓器症状で、血管内リンパ腫は見落とすと致命的な相手になる。血管炎を疑う場面で一緒に出しておく価値はある。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "kl6",
@@ -9544,7 +9554,8 @@
      "note": "間質性肺疾患の活動性の目安になる。免疫抑制を始めたあと、薬剤性肺障害やニューモシスチス肺炎との区別にも、治療前の値が効いてくる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "tumor",
@@ -9556,7 +9567,8 @@
      "note": "症状から狙いを定めずにまとめて出す腫瘍マーカーは、陽性的中率が低い。軽度の上昇が出れば、本筋から外れた追加検査が連鎖する。がんを疑うなら、疑う部位を画像で見るほうが早い。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "anca",
@@ -9570,7 +9582,8 @@
       "eular2022"
      ],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "iif",
@@ -9584,7 +9597,8 @@
       "eular2022"
      ],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ana",
@@ -9596,7 +9610,8 @@
      "note": "全身性エリテマトーデスを外す。陰性であることが、このあとの診断の支えになる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ccp",
@@ -9608,7 +9623,8 @@
      "note": "RFは慢性炎症や感染性心内膜炎でも弱く上がる。抗CCP抗体が陰性で、関節に腫脹がないことから、関節リウマチは外れていく。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "gbm",
@@ -9622,7 +9638,8 @@
       "eular2022"
      ],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "comp",
@@ -9634,7 +9651,8 @@
      "note": "補体が下がっていれば、免疫複合体が関わる腎炎（ループス、クリオグロブリン、感染性心内膜炎）に傾く。下がっていないことは、それらから遠ざける。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "cryo",
@@ -9646,7 +9664,8 @@
      "note": "紫斑と腎炎と末梢神経障害がそろう病態を起こしうるので、鑑別として挙がる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "autopanel",
@@ -9658,7 +9677,8 @@
      "note": "抗核抗体が陰性の時点で、これらをまとめて追加する意味は乏しい。費用がかかり、偶発的な弱陽性が出れば診断を混乱させる。抗核抗体が陽性で、かつ臨床像が合うときに絞って出す。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "bcx",
@@ -9670,7 +9690,8 @@
      "note": "この病像をそっくり真似るのが感染性心内膜炎である。免疫抑制を始める前に、必ず否定しておく。陰性と確かめたことが、治療に踏み切る根拠になる。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "viral",
@@ -9682,7 +9703,8 @@
      "note": "B型肝炎は免疫抑制で再活性化しうる。リツキシマブを使う前には必ず確かめる。診断のためというより、治療を安全に始めるために要る。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "igra",
@@ -9694,7 +9716,8 @@
      "note": "強い免疫抑制の前に潜在結核を外す。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ucx",
@@ -9706,7 +9729,8 @@
      "note": "発熱と尿所見の原因として尿路感染を外す。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "proc",
@@ -9718,7 +9742,8 @@
      "note": "細菌感染との鑑別に使うことはある。決め手にはならない。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ua",
@@ -9730,7 +9755,8 @@
      "note": "本人が気づいていなくても、尿は変わっている。3か月前の健診では潜血も蛋白も陰性だった。この対比が決定的な意味を持つ。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "usedi",
@@ -9744,7 +9770,8 @@
       "eular2022"
      ],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "upcr",
@@ -9756,7 +9783,8 @@
      "note": "蛋白尿の量を数字にしておく。あとで治療効果を追う基準になる。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "bence",
@@ -9768,7 +9796,8 @@
      "note": "形質細胞の病気を外す目的なら、血清の分画や遊離軽鎖のほうが感度は高い。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ctabd",
@@ -9780,7 +9809,8 @@
      "note": "説明のつかない体重減少と発熱では、悪性腫瘍を画像で一度見ておく。腫瘍マーカーを並べるより、こちらのほうが早く確実である。ただし造影剤を使うので、腎機能が落ちている場面では必要性を吟味する。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "cxr",
@@ -9794,7 +9824,8 @@
       "eular2022"
      ],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ct",
@@ -9808,7 +9839,8 @@
       "eular2022"
      ],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "echo",
@@ -9820,7 +9852,8 @@
      "note": "血液培養と組み合わせて感染性心内膜炎を外す。経胸壁で見えなくても否定はできないが、血液培養が陰性なら前に進める。",
      "ev": [],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "uskidney",
@@ -9832,7 +9865,8 @@
      "note": "腎臓が萎縮していなければ、治療で戻る余地がある。閉塞も外せる。腎生検を考えるなら、その前に必ず見ておく。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "sinus",
@@ -9844,7 +9878,8 @@
      "note": "上気道病変を伴う型かどうかを確かめる。ここでは所見がない。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "headmri",
@@ -9856,7 +9891,8 @@
      "note": "中枢神経の症状がない段階では、しびれの原因を頭に求める理由がない。しびれが左右非対称で、それぞれ別の末梢神経の支配に沿っているなら、調べるべきは末梢である。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "pet",
@@ -9868,7 +9904,8 @@
      "note": "原因不明の発熱の評価では標準的に使われる検査で、誤りとまでは言えない。ただし順番としては、血算・生化・尿沈渣・ANCA・血液培養という安くて速い検査を出し切ってからである。この患者では尿沈渣とANCAで方向が決まるので、結果を待つ数日が惜しい。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "gf",
@@ -9880,7 +9917,8 @@
      "note": "腹部症状も貧血の鉄欠乏パターンもない。体重減少だけを理由に入れると、本筋から外れる。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ncs",
@@ -9894,7 +9932,8 @@
       "eular2022"
      ],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "spiro",
@@ -9906,7 +9945,8 @@
      "note": "間質の変化の程度を数字にしておく。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "ecg",
@@ -9918,7 +9958,8 @@
      "note": "基本の検査として妥当。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "bx_kidney",
@@ -9932,7 +9973,20 @@
       "eular2022"
      ],
      "core": true,
-     "wait": false
+     "wait": false,
+     "img": {
+      "src": "img/kidney-crescent.webp",
+      "alt": "腎生検（PASM銀染色、強拡大）",
+      "read": "黒く太い線がボウマン嚢である。その内側を見ると、糸球体係蹄（銀で縁どられた毛細血管のかたまり）は中央から下寄りに押しつぶされており、嚢と係蹄のあいだ、とくに上半分を細胞がびっしりと埋めている。これが細胞性半月体で、嚢の中で細胞が増えて係蹄を圧迫している状態である。周囲の間質にも炎症細胞が密に浸潤している。半月体そのものは原因を問わない所見で、抗GBM抗体型腎炎でもループス腎炎でも起こる。これをANCA関連血管炎の病変と呼べるのは、蛍光抗体法で免疫グロブリンと補体の沈着がごくわずか（pauci-immune）だったからで、画像だけで診断がつくわけではない。",
+      "w": 1080,
+      "h": 840,
+      "credit": "Chen J, et al. Medicine (Baltimore) 2025;104:e44839, Fig. 1C",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13592946/",
+      "licname": "CC BY 4.0",
+      "lic": "https://creativecommons.org/licenses/by/4.0/",
+      "mod": "PASM染色の区画のみを切り出し、記号を除いて大きさを調整",
+      "own": ""
+     }
     },
     {
      "id": "bx_skin",
@@ -9944,7 +9998,8 @@
      "note": "外来でその日のうちにできて、合併症も少ない。腎生検が難しい人では、ここから血管炎を証明できることがある。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "bx_nerve",
@@ -9956,7 +10011,8 @@
      "note": "診断の根拠にはなるが、採った部位の感覚は戻らない。ほかで診断がつくなら避けたい。点は引かないが、順番としては後ろ。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     },
     {
      "id": "bmbx",
@@ -9968,7 +10024,8 @@
      "note": "血球減少は貧血だけで、分画にも異常がない。血清の蛋白分画でM蛋白が出ていない段階では、侵襲に見合わない。",
      "ev": [],
      "core": false,
-     "wait": false
+     "wait": false,
+     "img": null
     }
    ],
    "fcats": [
