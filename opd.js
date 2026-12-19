@@ -1,6 +1,8 @@
 "use strict";
 // 外来・新患シミュレーション。時間は進まない。履歴から毎回計算し直すので、途中で閉じても続きから再開できる。
-// 段階: 1 問診と診察 → 2 検査（何度でも追加できる）→ 3 診断 → 4 治療 → 振り返り
+// 段階: 1 問診と診察 → 2 検査（何度でも追加できる）→ 3 大枠で捉える → 4 診断 → 5 治療 → 振り返り
+// 大枠は、所見を束ねて「どこがどう傷んでいるか」「なぜ起きていそうか」を決める段階。
+// ここで拾えなかった括りの鑑別は、次の画面に出てこない。検査でANCAを出していても同じである。
 let O=[],opd=null;
 
 const opdCase=id=>O.find(c=>c.id===id);
@@ -8,11 +10,15 @@ const opdById=(c,k,id)=>c[k].find(x=>x.id===id);
 
 // 履歴から今の状態を作る。hist={hx:[ids], rounds:[[ids],...], dx:id, tx:[ids]}
 function opdPlay(c,h){
-  const s={hx:h.hx||[],rounds:h.rounds||[],dx:h.dx||null,tx:h.tx||[]};
+  const s={hx:h.hx||[],rounds:h.rounds||[],fr:h.fr||null,dx:h.dx||null,tx:h.tx||[]};
   s.tests=s.rounds.flat();
-  // 鑑別にない診断IDでは治療に進ませない（進むと診断を選び直せなくなる）
-  if(s.dx&&!opdById(c,"dxs",s.dx))s.dx=null;
-  s.stage=s.dx?4:h.todx?3:(s.tests.length||h.hxdone)?2:1;
+  // 括りにないIDは無視する
+  if(s.fr)s.fr=s.fr.filter(i=>opdById(c,"frames",i));
+  // 選んだ括りから生える鑑別だけが、診断の画面に出る。
+  s.dxs=s.fr?c.dxs.filter(d=>d.needs.every(k=>s.fr.includes(k))):[];
+  // 鑑別にない、または今の括りからは生えない診断IDでは、治療に進ませない
+  if(s.dx&&!s.dxs.some(d=>d.id===s.dx))s.dx=null;
+  s.stage=s.dx?5:s.fr?4:h.todx?3:(s.tests.length||h.hxdone)?2:1;
   if(h.hxdone)s.hxdone=true;
   return s;
 }
@@ -24,9 +30,10 @@ function opdScore(c,s){
   // 検査は「落としてはいけないもの」で満点が決まる。それ以外の役に立つ検査は上限つきの加点。
   // さらに、必須でない検査には1つあたりの費用をかける。でないと「地雷以外を全部出す」が最適になる。
   const tcore=sum(s.tests,i=>{const x=opdById(c,"tests",i);return x&&x.core?x.w:0});
-  const tbon=Math.min(c.tbonus||0,sum(s.tests,i=>{const x=opdById(c,"tests",i);return x&&!x.core&&x.w>0?x.w:0}));
-  const textra=s.tests.filter(i=>{const x=opdById(c,"tests",i);return x&&!x.core}).length;
-  const tp=tcore+tbon;
+  // 費用がかかるのは「決め手にならない検査」だけ。役に立つ補助検査（補体、抗GBM抗体など）は
+  // 出しても損をしない。出しすぎを抑えたいのであって、考えて足した検査を罰したいのではない。
+  const textra=s.tests.filter(i=>{const x=opdById(c,"tests",i);return x&&!x.core&&!x.wait&&x.w<=3}).length;
+  const tp=tcore;
   const tn=sum(s.tests,i=>Math.min(0,opdById(c,"tests",i)?.w||0))-textra*(c.tcost||0);
   const dx=s.dx?opdById(c,"dxs",s.dx):null;
   // 主たる治療は互いに排他である。1つも選ばなければ寛解導入をしていないし、
@@ -38,27 +45,52 @@ function opdScore(c,s){
   const xw=sum(s.tx,i=>opdById(c,"txs",i)?.w||0);
   // 免疫抑制を始める前に外しておくべきもの。これを欠いたまま始めるのは、治療の手順として危ない。
   const safety=["bcx","viral","igra","chem"].filter(i=>!s.tests.includes(i));
-  const pt=(v,max)=>Math.max(0,Math.min(25,Math.round(v/max*25)));
+  // 待つことで取り返しのつかない変化が起きる症例では、点の引き算では足りない。
+  // 腎機能が戻らなくなった経過は、ほかが何点でも最上位には置けない。
+  // 待ちは2段。1週間の再評価は見極めの甘さ、1か月の放置は取り返しのつかない誤り。
+  const waits=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.wait&&x.w<0);
+  const waited=waits.filter(x=>x.w<=-10),waitmild=waits.filter(x=>x.w>-10);
+  const pt=(v,max,cap)=>Math.max(0,Math.min(cap,Math.round(v/max*cap)));
   // 誤った診断のもとで選んだ治療は、中身が正しくても満点にはしない。
   // ただし専門科に送る・感染を防ぐといった手は、診断が外れていても価値が残るので0にはしない。
   const k=dx?(dx.ok===2?1:dx.ok===1?0.7:0.25):0;
-  const a=pt(hw,c.hxmax),b=pt(tp+tn,c.tmax),d=dx?dx.ok===2?25:dx.ok===1?12:0:0;
+  // 大枠。当てはまる括りを拾えば加点、当てはまらない括りを足せば引く。
+  // 広げすぎは鑑別を無駄に増やし、狭めすぎは正解を画面から消す。どちらも代償がある。
+  const fsel=s.fr||[];
+  const fw=sum(fsel,i=>{const x=opdById(c,"frames",i);return x?(x.ok===2?2:x.ok===1?1:0):0});
+  const fwrong=fsel.filter(i=>(opdById(c,"frames",i)?.ok||0)===0).length;
+  const fmiss=c.frames.filter(x=>x.ok>0&&!fsel.includes(x.id));
+  // 鑑別の数を見ながら括りを総当たりできないよう、戻った回数にも小さな代償を置く。
+  const frback=opd&&opd.h?(opd.h.frback||0):0;
+  const cap=c.caps||{hx:20,tests:20,fr:15,dx:20,tx:25};
+  const a=pt(hw,c.hxmax,cap.hx),b=pt(tp+tn,c.tmax,cap.tests),
+        f=pt(fw-fwrong*(c.fcost||0)-frback,c.fmax,cap.fr),
+        d=dx?dx.ok===2?cap.dx:dx.ok===1?Math.round(cap.dx/2):0:0;
   // 寛解導入がない、または主たる治療を2つ以上選んだ経過は、添え物がどれだけ揃っていても治療としては立たない。
-  const e=mains.length===1?Math.round(pt(xw,c.txmax)*k):Math.min(4,Math.round(pt(xw,c.txmax)*k));
-  return{hx:a,tests:b,dx:d,tx:e,total:a+b+d+e,hw,tp,tn,tcore,tbon,textra,xw,k,
-         mains,bad,safety,ok:dx?dx.ok:null};
+  const e=mains.length===1?Math.round(pt(xw,c.txmax,cap.tx)*k):Math.min(4,Math.round(pt(xw,c.txmax,cap.tx)*k));
+  return{hx:a,tests:b,fr:f,dx:d,tx:e,total:a+b+f+d+e,hw,tp,tn,tcore,textra,xw,k,
+         fw,fwrong,fmiss,fsel,mains,bad,safety,waited,waitmild,frback,ok:dx?dx.ok:null};
 }
 function opdEnd(c,s){
   const g=opdScore(c,s);
+  // 正解が見立てから生えていなければ、そもそも選べなかった。これは診断の誤りとは質が違う。
+  if(g.waited.length)return "waited";
+  if(!s.dxs.some(d=>d.ok===2))return "frame";
   if(g.ok===null||g.ok===0)return "miss";
   // 診断が合っていても、治療の組み立て方しだいでは最上位どころか「危ない」側に置く。
   // 寛解導入を欠く／矛盾する方針を同時に指示する／適応のない治療を混ぜる、はいずれも患者が害を受ける。
+  // 待った結果すでに失われたものがあるなら、そのあと何を選んでも取り返せない。
+  // 診断を外したかどうかより先に、ここを伝える。
+  if(g.waited.length)return "waited";
   if(g.mains.length===0)return "notreat";
   if(g.mains.length>1||g.bad.length)return "danger";
   // 免疫抑制を始める前の確認を飛ばした経過は、たとえ点が高くても最上位にしない。
   if(g.safety.length)return "unsafe";
+  if(g.waitmild.length)return "waitmild";
   const clean=g.tn===0;
-  if(g.ok===1)return g.total>=75?"near_ok":"near";
+  if(g.ok===1)return g.total>=70?"near_ok":"near";
+  // 当てはまらない括りを最後まで外せていなければ、最上位には置かない。
+  if(g.fwrong)return "wide";
   return g.total>=85&&clean?"best":"good";
 }
 
@@ -66,7 +98,8 @@ function opdEnd(c,s){
 function opdOpen(id){
   const c=opdCase(id);if(!c)return;const r=S.opdrun;
   const ok=r&&r.id===id&&r.rev===c.rev&&r.h&&typeof r.h==="object";
-  opd={c,h:ok?r.h:{hx:[],rounds:[],dx:null,tx:[],hxdone:false},sel:[],cat:"",q:"",intro:!ok,review:false};
+  opd={c,h:ok?r.h:{hx:[],rounds:[],fr:null,dx:null,tx:[],hxdone:false},sel:[],cat:"",q:"",intro:!ok,review:false};
+  opdResetSel();   // 中断から戻ったとき、選びかけの括りを復元する
   opd.s=opdPlay(c,opd.h);view="opd";render(true);
 }
 function opdSave(){S.opdrun={id:opd.c.id,rev:opd.c.rev,h:opd.h};save()}
@@ -113,7 +146,20 @@ function opdReopen(){ // 検査の段階から問診に戻る
   opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
 }
 function opdToDx(){opd.h.todx=true;opd.sel=[];opd.q="";opd.cat="";opd.s=opdPlay(opd.c,opd.h);opdSave();render(true)}
+function opdSetFr(){ // 大枠を決めて鑑別へ
+  if(!opd.fsel||!opd.fsel.length)return;
+  opd.h.fr=[...opd.fsel];opd.sel=[];opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
+}
+function opdBackFr(){ // 鑑別から大枠に戻る（まだ診断は選んでいないので戻れる）
+  opd.fsel=[...(opd.h.fr||[])];opd.h.fr=null;opd.h.frback=(opd.h.frback||0)+1;
+  opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
+}
+function opdBackTest(){ // 大枠から検査に戻って追加する
+  opd.h.todx=false;opd.sel=[];opd.q="";opd.cat="";
+  opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
+}
 function opdSetDx(id){opd.h.dx=id;opd.sel=[];opd.s=opdPlay(opd.c,opd.h);opdSave();render(true)}
+function opdResetSel(){opd.fsel=[...(opd.h.fr||[])]}
 function opdSetTx(){if(!opd.sel.length)return;opd.h.tx=opd.sel;opd.sel=[];opd.s=opdPlay(opd.c,opd.h);opdFinish()}
 
 // ── 所見まとめ ────────────────────────────────────────
@@ -133,22 +179,23 @@ function opdView(){
     <h2>進め方</h2><ul>
     <li>まず<strong>問診と診察</strong>を、分類か検索から好きなだけ選びます。</li>
     <li>次に<strong>検査</strong>を選びます。結果を見て、足りなければ何度でも追加できます。</li>
+    <li>次に<strong>大枠で捉えます</strong>。得られた所見を束ねて、どこがどう傷んでいるか、なぜ起きていそうかを選びます。<strong>ここで拾えなかった括りの鑑別は、次の画面に出てきません。</strong></li>
     <li>そのあと<strong>診断</strong>を1つ選び、最後に<strong>治療</strong>を選びます。</li>
     <li>急変はしません。時間も進みません。途中で閉じても、続きから再開できます。</li>
-    <li>判定は、問診・検査・診断・治療の4つの点数の合計（各25点、計100点）で決まります。<strong>この場面で必要のない検査は点を引きます。</strong></li></ul>
+    <li>判定は、問診（20）・検査（20）・大枠（15）・診断（20）・治療（25）の合計100点で決まります。<strong>この場面で必要のない検査は点を引きます。</strong></li></ul>
     <button class="btn" id="opdstart">診察を始める</button>`;return;
   }
   if(opd.review)return opdReview();
 
   const stage=s.stage,
-    bar=["問診と診察","検査","診断","治療"].map((n,i)=>`<span class="step${i+1===stage?" now":i+1<stage?" done":""}">${n}</span>`).join("");
+    bar=["問診と診察","検査","大枠","診断","治療"].map((n,i)=>`<span class="step${i+1===stage?" now":i+1<stage?" done":""}">${n}</span>`).join("");
 
   if(stage===1||stage===2){
     const cats=stage===1?c.hxcats:c.tcats,pool=opdPool(),left=pool.filter(x=>!(stage===1?s.hx:s.tests).includes(x.id)).length;
     $.innerHTML=`<div class="top"><button class="link" id="opdquit">中断する</button></div>
     <div class="steps">${bar}</div>
     <h1>${stage===1?"問診と診察":"検査"}</h1>
-    <p class="sub">${stage===1?"聞きたいこと・診たいことを選びます。選んだぶんだけ答えが返ります。":`結果を見て、足りなければ追加できます。これまでに${s.rounds.length}回提出しました。`}</p>
+    <p class="sub">${stage===1?"聞きたいこと・診たいことを選びます。選んだぶんだけ答えが返ります。":`結果を見て、足りなければ追加できます。これまでに${s.rounds.length}回提出しました。`+(c.tcats.includes("時間を置いて見る")?`<br>「時間を置いて見る」を選ぶと、1点の値ではなく推移が返ります。待つあいだに何が変わるかを考えてから選んでください。`:"")}</p>
     ${opdSheet(c,s,stage===2&&s.rounds.length>0)}
     <h2>選ぶ</h2>
     <label class="sub" for="opdq">言葉で探す</label><input id="opdq" type="search" placeholder="${esc(c.ph)}" value="${esc(opd.q)}" autocomplete="off">
@@ -159,19 +206,36 @@ function opdView(){
     <p class="sub">残り${left}項目</p>
     <div class="row">${stage===1
       ?`<button class="btn ghost" id="opdnext"${s.hx.length?"":" disabled"}>問診と診察を終えて、検査へ</button>`
-      :`<button class="btn ghost" id="opdreopen">問診と診察に戻って、聞き直す</button><button class="btn ghost" id="opdtodx"${s.tests.length?"":" disabled"}>検査を終えて、診断へ</button>`}</div>`;
+      :`<button class="btn ghost" id="opdreopen">問診と診察に戻って、聞き直す</button><button class="btn ghost" id="opdtodx"${s.tests.length?"":" disabled"}>検査を終えて、大枠を捉える</button>`}</div>`;
     opdPick();
     return;
   }
   if(stage===3){
+    const sel=opd.fsel||(opd.fsel=[]);
+    const why=sel.some(i=>opdById(c,"frames",i)?.cat===c.fcats[1]);
     $.innerHTML=`<div class="top"><button class="link" id="opdquit">中断する</button></div>
-    <div class="steps">${bar}</div><h1>診断</h1>
-    <p class="sub">もっとも考えられるものを1つ選びます。選んだあとは変えられません。</p>
+    <div class="steps">${bar}</div><h1>大枠で捉える</h1>
+    <p class="sub">集めた所見を束ねます。当てはまると思うものを選んでください（いくつでも）。</p>
+    <p class="sub"><strong>ここで選んだ括りから生える鑑別だけが、次の画面に出ます。</strong>外した括りの病気は、検査でその所見を出していても選べません。</p>
     ${opdSheet(c,s,false)}
-    <div class="start">${c.dxs.map(d=>`<button class="opt go" data-odx="${d.id}"><span>${esc(d.label)}</span></button>`).join("")}</div>`;
+    ${c.fcats.map(cat=>`<h2>${esc(cat)}</h2><div class="chips">${
+      c.frames.filter(x=>x.cat===cat).map(x=>`<button class="chip" data-ofr="${x.id}" aria-pressed="${sel.includes(x.id)}">${esc(x.label)}</button>`).join("")}</div>`).join("")}
+    <div class="row"><button class="btn ghost" id="opdbacktest">検査に戻って、追加する</button>
+    <button class="btn" id="opdfr"${why?"":" disabled"}>この見立てで鑑別に進む</button></div>
+    ${why?"":`<p class="sub">「${esc(c.fcats[1])}」から、少なくとも1つ選んでください。成り立ちを決めないまま病名だけを選ぶことはできません。</p>`}`;
     return;
   }
-  // stage 4 治療
+  if(stage===4){
+    $.innerHTML=`<div class="top"><button class="link" id="opdquit">中断する</button></div>
+    <div class="steps">${bar}</div><h1>診断</h1>
+    <p class="sub">あなたの見立てから挙がる鑑別です。もっとも考えられるものを1つ選びます。選んだあとは変えられません。</p>
+    <p class="sub">${s.dxs.length?"見立てを変えたいときは、ひとつ前に戻ってください。":"この見立てからは、鑑別が1つも挙がりません。ひとつ前に戻って見立てを立て直してください。"}</p>
+    ${opdSheet(c,s,false)}
+    <div class="start">${s.dxs.map(d=>`<button class="opt go" data-odx="${d.id}"><span>${esc(d.label)}</span></button>`).join("")}</div>
+    <button class="btn ghost" id="opdbackfr">大枠に戻って、見立てを変える</button>`;
+    return;
+  }
+  // stage 5 治療
   const dx=opdById(c,"dxs",s.dx);
   $.innerHTML=`<div class="top"><button class="link" id="opdquit">中断する</button></div>
   <div class="steps">${bar}</div><h1>治療</h1>
@@ -188,18 +252,41 @@ function opdReview(){
   const ev=list=>list.length?`<span class="ev">${list.map(k=>esc(c.refs[k].name.split("（")[0])).join("、")}</span>`:"";
   const miss=c.hx.filter(x=>x.w>=3&&!s.hx.includes(x.id));
   const got=c.hx.filter(x=>x.w>=4&&s.hx.includes(x.id));
-  const bad=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.w<0);
+  // 出した検査は、ひとつ残らず評価を返す。黙って点だけ引くと、なぜ引かれたのか分からない。
+  // 時間を置く判断は、検査の出し入れとは別に扱う。待つこと自体は外来の基本であり、
+  // 問われるのは「待つ間に不可逆な変化が起きるか」を読めたかどうかである。
+  const waitsel=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.wait);
+  const badt=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.w<0&&!x.wait);
+  const dull=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=0&&x.w<=3);
+  const extra=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=4);
   const keymiss=c.tests.filter(x=>x.core&&!s.tests.includes(x.id));
+  const fsel=g.fsel;
+  const frkeep=c.frames.filter(x=>x.ok===1&&fsel.includes(x.id)&&x.cat===c.fcats[1]);
+  const frgot=c.frames.filter(x=>x.ok>0&&fsel.includes(x.id)&&!frkeep.includes(x));
+  const frbad=c.frames.filter(x=>x.ok===0&&fsel.includes(x.id));
+  const frhid=c.dxs.filter(d=>!d.needs.every(k=>fsel.includes(k)));
+  // 挙げたうえで外した括り。これは誤りではなく、外来で踏むべき手順そのものである。
+  const frkept=frkeep;
+  // 同時には成り立たない括りを両方選んでいれば、見立てそのものが自己矛盾している。
+  const fclash=(c.fexcl||[]).filter(([x,y])=>fsel.includes(x)&&fsel.includes(y));
+  // 当てはまらない括りを残したまま正解に届いた場合、そこを名指しで指摘する。
+  // 「両方挙げておけば当たる」という当て方を、覚えさせないため。
+  const wide=frbad.length&&s.dx&&opdById(c,"dxs",s.dx)?.ok===2
+    ? `正解には届きましたが、${frbad.map(x=>x.label).join("と")}を最後まで外せていません。`
+      +`鑑別を並べたまま治療に進むことは、実際には「どちらにも備える」ことにならず、`
+      +`免疫抑制を始めてよいかどうかの判断を先送りにします。挙げた括りは、外す根拠をそろえて消すまでが一組です。`
+    : "";
   const dx=s.dx?opdById(c,"dxs",s.dx):null;
   const right=c.dxs.find(d=>d.ok===2);
   const tx=s.tx.map(i=>opdById(c,"txs",i)).filter(Boolean);
   // 主たる治療は互いに排他なので、選ばなかったほうを「あわせて行いたかったこと」に出してはいけない。
   // リツキシマブとシクロホスファミドを併用せよ、と読めてしまう。
   const txmiss=c.txs.filter(x=>x.w>=5&&!s.tx.includes(x.id)&&c.txmeta[x.id][0]!=="主たる治療");
-  const row=(n,v,note)=>`<tr><th>${n}${note?`<br><span class="sub">${note}</span>`:""}</th><td class="num">${v} / 25</td></tr>`;
+  const cap=c.caps||{hx:20,tests:20,fr:15,dx:20,tx:25};
+  const row=(n,v,m,note)=>`<tr><th>${n}${note?`<br><span class="sub">${note}</span>`:""}</th><td class="num">${v} / ${m}</td></tr>`;
   $.innerHTML=`<h1>振り返り</h1>
   <p class="verdict ${kind}">${esc(head)}</p>
-  <table class="sheet"><tbody>${row("問診と診察",g.hx,`落とせない項目 ${g.hw} / ${c.hxmax} 点ぶん`)}${row("検査",g.tests,`落とせない検査 ${g.tcore} / ${c.tmax} 点ぶん${g.tbon?`、ほかに +${g.tbon}`:""}${g.tn?`、不要な検査と出しすぎで ${g.tn} 点`:""}`)}${row("診断",g.dx,dx?dx.ok===2?"正しい":dx.ok===1?"方向は合っている":"誤り":"選んでいない")}${row("治療",g.tx,`${g.xw} / ${c.txmax} 点ぶん${g.k<1?`、診断が${g.ok===1?"的を外した":"誤っていた"}ので ${Math.round(g.k*100)}% まで`:""}`)}
+  <table class="sheet"><tbody>${row("問診と診察",g.hx,cap.hx,`落とせない項目 ${g.hw} / ${c.hxmax} 点ぶん`)}${row("検査",g.tests,cap.tests,`落とせない検査 ${g.tcore} / ${c.tmax} 点ぶん${g.tn?`、不要な検査と出しすぎで ${g.tn} 点`:""}`)}${row("大枠",g.fr,cap.fr,`当てはまる括り ${g.fw} / ${c.fmax} 点ぶん${g.fwrong?`、当てはまらない括り ${g.fwrong}個で −${g.fwrong*(c.fcost||0)}`:""}${g.frback?`、立て直し ${g.frback}回で −${g.frback}`:""}`)}${row("診断",g.dx,cap.dx,dx?dx.ok===2?"正しい":dx.ok===1?"方向は合っている":"誤り":"選んでいない")}${row("治療",g.tx,cap.tx,`${g.xw} / ${c.txmax} 点ぶん${g.k<1?`、診断が${g.ok===1?"的を外した":"誤っていた"}ので ${Math.round(g.k*100)}% まで`:""}`)}
   <tr class="total"><th>合計</th><td class="num">${g.total} / 100</td></tr></tbody></table>
   <p class="sub">検査は${s.rounds.length}回に分けて提出しました${s.rounds.length>2?"（回数が増えるほど、患者は再診と採血を重ねることになります）":""}。${opd.h.reopened?`検査を出したあとで${opd.h.reopened}回、問診に戻りました。先に聞いておけた内容がないか確かめてください。`:""}</p>
 
@@ -208,13 +295,35 @@ function opdReview(){
   <p>${esc(right.why)}</p>
   ${dx&&dx.ok!==2?`<h3>あなたが選んだ「${esc(dx.label)}」について</h3><p>${esc(dx.why)}</p>`:""}
 
+  <h2>大枠の捉え方</h2>
+  ${frgot.length?`<h3>束ねられたもの</h3><ul>${frgot.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${fclash.length?`<p class="note">同時には成り立たない括りを、両方選んでいます：${fclash.map(([x,y])=>`「${esc(opdById(c,"frames",x).label)}」と「${esc(opdById(c,"frames",y).label)}」`).join("、")}。どちらかに決めないかぎり、次の一手は決まりません。</p>`:""}
+  ${g.frback?`<p class="sub">見立てを${g.frback}回、立て直しました（そのぶん大枠の点を引いています）。</p>`:""}
+  ${g.fmiss.length?`<h3>束ねられなかったもの</h3><ul>${g.fmiss.map(x=>`<li class="b"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${frbad.length?`<h3>当てはまらない括りまで広げたもの（−${frbad.length*(c.fcost||0)}点）</h3>
+  <p class="sub">鑑別を広く持つことは安全に見えますが、広げたぶんだけ検査と時間と費用がかかります。外来では、挙げた括りを一つずつ外していく作業が診療そのものです。</p>
+  <ul>${frbad.map(x=>`<li class="b"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${frhid.length?`<h3>この見立てからは挙がらなかった鑑別（${frhid.length}個）</h3>
+  <p class="sub">これらは、必要な括りを選んでいなかったため、診断の画面に出ていません。検査でその所見を出していても同じです。見立てが、見える鑑別を決めます。</p>
+  <ul>${frhid.map(d=>`<li><strong>${esc(d.label)}</strong><br><span class="sub">${d.needs.map(k=>esc(opdById(c,"frames",k).label)).join("、")}を選んでいれば挙がりました。</span></li>`).join("")}</ul>`:""}
+  ${frkept.length?`<h3>挙げたうえで外した括り</h3>
+  <p class="sub">正解の括りと並べて最後まで残していました。これは誤りではなく、むしろ外来で踏むべき手順です。ただし「両方挙げておけば当たる」で終わらせず、何を根拠に外したのかを言えるかどうかが分かれ目になります。</p>
+  <ul>${frkept.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${wide?`<p class="note">${esc(wide)}</p>`:""}
   <h2>問診と診察</h2>
   ${got.length?`<h3>押さえられたこと</h3><ul>${got.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
   ${miss.length?`<h3>聞けていないこと</h3><ul>${miss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">返ってきたはずの答え：${esc(x.text)}</span></li>`).join("")}</ul>`:`<p>重要な項目はすべて押さえられていました。</p>`}
 
   <h2>検査</h2>
   ${keymiss.length?`<h3>出すべきだったもの</h3><ul>${keymiss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">結果：${esc(x.result)}</span></li>`).join("")}</ul>`:`<p>診断に要る検査は出せていました。</p>`}
-  ${bad.length?`<h3>この場面では出さなくてよかったもの（${g.tn}点）</h3><ul>${bad.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${waitsel.length?`<h3>時間を置いた判断（${waitsel.reduce((n,x)=>n+x.w,0)}点）</h3>
+  <p class="sub">腎機能は1点の値より推移のほうが多くを語ります。だから「待って推移を見る」は、外来では正しい手でもあります。分かれ目は、待つ間に取り返しのつかない変化が起きるかどうかです。</p>
+  <ul>${waitsel.map(x=>`<li class="${x.w<0?"b":"g"}"><strong>${esc(x.label)}</strong>（${x.w>0?"+":""}${x.w}点）：${esc(x.note)}${ev(x.ev)}<br><span class="sub">返ってきた推移：${esc(x.result)}</span></li>`).join("")}</ul>`:""}
+  ${badt.length?`<h3>出すべきでなかったもの（${badt.reduce((n,x)=>n+x.w,0)}点）</h3><ul>${badt.map(x=>`<li class="b"><strong>${esc(x.label)}</strong>（${x.w}点）：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${dull.length?`<h3>誤りではないが、この場面の決め手にはならなかったもの（${-dull.length*(c.tcost||0)}点）</h3>
+  <p class="sub">外来では、1つ出すごとに費用と時間と、偽陽性を追いかける手間がかかります。だから「害がないなら出しておく」は、それ自体が判断の甘さになります。</p>
+  <ul>${dull.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${extra.length?`<h3>役に立った補助の検査（費用はかけていません）</h3><p class="sub">落とせない検査ではありませんが、鑑別を外すのに実際に働いた検査です。考えて足した検査に罰は与えていません。</p><ul>${extra.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
 
   <h2>治療</h2>
   ${tx.length?`<ul>${tx.map(x=>`<li class="${x.w>0?"g":"b"}"><strong>${esc(c.txmeta[x.id][1])}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:`<p>治療を選んでいません。</p>`}
@@ -231,13 +340,19 @@ function opdClick(b){
   if(d.ocat){opd.cat=opd.cat===d.ocat?"":d.ocat;opd.q="";const q=document.getElementById("opdq");if(q)q.value="";opdPick();return true}
   if(d.oc){ckind="opd";opdOpen(d.oc);return true}
   if(d.oback){opdBack(d.oback);return true}
+  if(d.ofr){
+    opd.fsel=opd.fsel||[];
+    const i=opd.fsel.indexOf(d.ofr);if(i>=0)opd.fsel.splice(i,1);else opd.fsel.push(d.ofr);
+    b.setAttribute("aria-pressed",i<0);
+    render(true);return true;
+  }
   if(d.odx){opdSetDx(d.odx);return true}
   if(d.otx){
     const i=opd.sel.indexOf(d.otx);if(i>=0)opd.sel.splice(i,1);else opd.sel.push(d.otx);
     document.querySelectorAll("[data-otx]").forEach(x=>x.setAttribute("aria-pressed",opd.sel.includes(x.dataset.otx)));
     document.getElementById("opddone").disabled=!opd.sel.length;return true;
   }
-  const f={opdstart(){opd.intro=false;render(true)},opdgo:opdGo,opdnext:opdNext,opdreopen:opdReopen,opdtodx:opdToDx,
+  const f={opdstart(){opd.intro=false;render(true)},opdgo:opdGo,opdnext:opdNext,opdreopen:opdReopen,opdtodx:opdToDx,opdfr:opdSetFr,opdbackfr:opdBackFr,opdbacktest:opdBackTest,
     opddone:opdSetTx,opdagain(){S.opdrun=null;save();opdOpen(opd.c.id)},
     opdquit(){view="cases";render(true)},opdhome(){view="cases";render(true)}}[b.id];
   if(!f)return false;f();return true;
