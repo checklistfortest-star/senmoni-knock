@@ -20,6 +20,8 @@ p{margin:0 0 12px}.sub{color:var(--sub);font-size:14px}.loading{padding:40px 0;t
 .btn{display:block;width:100%;min-height:52px;border:0;border-radius:10px;background:var(--main);color:var(--on);font-weight:600;font-size:17px;padding:10px 16px}
 .btn:disabled{background:var(--line);color:var(--sub);cursor:default}
 .btn.ghost{background:var(--card);color:var(--main);border:1px solid var(--line);font-size:16px}
+/* 戻せない操作。押す前に色で気づけるようにする */
+.btn.ghost.danger{color:#b3261e;border-color:#e6c9c6}
 .start{margin-top:24px}.start+.sub{margin-top:8px}
 #nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:3}
 #nav button{flex:1;max-width:226px;min-height:54px;border:0;background:none;color:var(--sub)}

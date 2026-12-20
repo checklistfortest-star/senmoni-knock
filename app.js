@@ -95,6 +95,9 @@ function logView(){
   ${S.simlog.length?`<h2>症例シミュレーション</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${C.map(c=>{const l=S.simlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.title)}</td><td>${l.length}</td><td>${esc(endOf(c,l.at(-1).end)[2])}</td></tr>`:""}).join("")}</tbody></table>`:""}
   ${(S.opdlog||[]).length?`<h2>外来・新患</h2><table><thead><tr><th>症例</th><th>回数</th><th>前回</th></tr></thead><tbody>${O.map(c=>{const l=S.opdlog.filter(x=>x.id===c.id);return l.length?`<tr><td>${esc(c.who)}</td><td>${l.length}</td><td>${l.at(-1).score}点</td></tr>`:""}).join("")}</tbody></table>`:""}
   <h2>バックアップ</h2><p>記録はこの端末だけに保存されます。機種変更の前に書き出してください。</p><div class="row"><button class="btn ghost" id="export">記録を書き出す</button><button class="btn ghost" id="import">記録を読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <h2>記録を消す</h2><p>試しに触ったぶんを消して、まっさらから始められます。消した記録は戻せません。</p>
+  <div class="row"><button class="btn ghost danger" id="wipeq">問題の成績を消す</button><button class="btn ghost danger" id="wipec">症例の記録を消す</button></div>
+  <p class="sub">記録した疑問点と、書き出したバックアップは消えません。</p>
   ${S.reports.length?`<h2>記録した疑問点</h2><ul>${S.reports.map(r=>`<li>${esc(byId[r.id]?.title||r.id)}：${esc(r.text)}</li>`).join("")}</ul>`:""}`;
 }
 function about(){$.innerHTML=`<h1>使い方</h1>
@@ -111,6 +114,23 @@ function render(top,arg){if(refresh())return;
   ({home,quiz,log:logView,about,done,vent,papers,cases:caseHome,sim:simView,opd:opdView})[view](arg);if(top){scrollTo(0,0);$.focus({preventScroll:true})}
 }
 function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`shiken-benkyo-${new Date().toLocaleDateString("sv-SE")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}
+// 試験運用で適当に触ったぶんを捨てられるようにする。
+// 消す範囲を2つに分けてあるのは、片方だけやり直したいことがあるため。
+// 記録した疑問点（reports）は、適当なタップでできた成績と違って意図して書いたものなので残す。
+function wipeQuiz(){
+  const n=S.log.length,c=Object.keys(S.card).length;
+  if(!n&&!c&&!S.session)return alert("消す成績がありません。");
+  if(!confirm(`問題の成績を消します。\n\n・のべ${n}回の解答\n・復習に出る${c}問（まちがい・自信なし）\n・解いている途中の演習\n\n記録した疑問点は残ります。戻せません。よろしいですか？`))return;
+  S.log=[];S.card={};S.session=null;
+  if(save()){view="log";render(true);}
+}
+function wipeCases(){
+  const sn=S.simlog.length,on=(S.opdlog||[]).length;
+  if(!sn&&!on&&!S.simrun&&!S.opdrun)return alert("消す症例の記録がありません。");
+  if(!confirm(`症例の記録を消します。\n\n・急変の対応 ${sn}回\n・外来の新患 ${on}回\n・診療の途中（再開できる分）\n\n記録した疑問点は残ります。戻せません。よろしいですか？`))return;
+  S.simlog=[];S.simrun=null;S.opdlog=[];S.opdrun=null;
+  if(save()){view="log";render(true);}
+}
 async function importData(f){try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;if(!confirm(`この端末の記録（${S.log.length}回分）を、読み込む記録（${d.log.length}回分）で置き換えます。よろしいですか？`))return;S={...blank(),...d,reports:Array.isArray(d.reports)?d.reports:[],simlog:Array.isArray(d.simlog)?d.simlog:[],opdlog:Array.isArray(d.opdlog)?d.opdlog:[],session:null,simrun:null,opdrun:null};if(!["all","im",...Object.keys(SUBJ)].includes(S.subj))S.subj="all";if(!FILT[S.filt])S.filt="new";save();render(true)}catch{alert("読み込めませんでした。このアプリで書き出したファイルを選んでください。")}}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
@@ -119,7 +139,7 @@ document.addEventListener("click",e=>{
   if(d.view){view=d.view;render(true)}else if(d.subj){S.subj=d.subj;save();render()}else if(d.filt){S.filt=d.filt;save();render()}
   else if(d.opt){ses.sel=+d.opt;document.querySelectorAll("[data-opt]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("answer").disabled=false}
   else if(d.tab){ses.tab=d.tab;const y=scrollY;render();scrollTo(0,y)}
-  else({zoom,go:start,resume:openQ,answer,next:openQ,quit(){const s=S.session;if(s.sim){S.session=s.prev||null;save();return simBack(s.sim)}view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()}})[b.id]?.();
+  else({zoom,go:start,resume:openQ,answer,next:openQ,quit(){const s=S.session;if(s.sim){S.session=s.prev||null;save();return simBack(s.sim)}view="home";render(true)},tohome(){view="home";render(true)},report(){ses.report=true;render();document.getElementById("rep").focus()},send(){const t=document.getElementById("rep").value.trim();if(!t)return;S.reports.push({id:ses.q.id,text:t,t:Date.now()});save();ses.report="sent";render()},export:exportData,import(){document.getElementById("file").click()},wipeq:wipeQuiz,wipec:wipeCases})[b.id]?.();
 });
 document.addEventListener("change",e=>{if(e.target.id==="unsure")ses.unsure=e.target.checked;if(e.target.id==="file"&&e.target.files[0])importData(e.target.files[0])});
 for(const ev of["online","offline"])addEventListener(ev,()=>document.body.classList.toggle("offline",!navigator.onLine));
