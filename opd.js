@@ -34,7 +34,8 @@ function opdScore(c,s){
   const tcore=sum(s.tests,i=>{const x=opdById(c,"tests",i);return x&&x.core?x.w:0});
   // 費用がかかるのは「決め手にならない検査」だけ。役に立つ補助検査（補体、抗GBM抗体など）は
   // 出しても損をしない。出しすぎを抑えたいのであって、考えて足した検査を罰したいのではない。
-  const textra=s.tests.filter(i=>{const x=opdById(c,"tests",i);return x&&!x.core&&!x.wait&&x.w<=3}).length;
+  const textra=s.tests.filter(i=>{const x=opdById(c,"tests",i);
+    return x&&!x.core&&!x.wait&&!x.free&&x.w<=3}).length;
   const tp=tcore;
   const tharm=sum(s.tests,i=>Math.min(0,opdById(c,"tests",i)?.w||0));
   const tn=tharm-textra*(c.tcost||0);
@@ -67,7 +68,7 @@ function opdScore(c,s){
   // この症例で外せない見立て。落とせば、診断が合っていても結末が変わる。
   const fmustmiss=(c.fmust||[]).filter(i=>!fsel.includes(i));
   // 鑑別の数を見ながら括りを総当たりできないよう、戻った回数にも小さな代償を置く。
-  const frback=opd&&opd.h?(opd.h.frback||0):0;
+  const frback=opd&&opd.h?(opd.h.frback||0)+(opd.h.reopened||0)+(opd.h.tback||0):0;
   const cap=c.caps||{hx:20,tests:20,fr:15,dx:20,tx:25};
   const a=pt(hw,c.hxmax,cap.hx),
         f=pt(fw-fwrong*(c.fcost||0)-frback,c.fmax,cap.fr),
@@ -86,9 +87,10 @@ function opdScore(c,s){
 }
 // 結末に見合う上限を合計点にかける。
 // 患者が昏睡型の肝不全へ進んだ診療に90点台をつけるのは、点のつけ方のほうが間違っている。
+const OPDLIM={unsafe:75, wide:80, waitmild:78, near:70, near_ok:80, good:90, missed_tx:72};
 function opdFinal(c,s){
   const g=opdScore(c,s),end=opdEnd(c,s),grade=(c.ends[end]||[])[1];
-  const lim=grade==="ng"?60:grade==="mid"?85:100;
+  const lim=grade==="ng"?60:grade==="mid"?(OPDLIM[end]||85):100;
   return{...g,end,grade,raw:g.total,total:Math.min(g.total,lim),capped:g.total>lim};
 }
 
@@ -113,7 +115,9 @@ function opdEnd(c,s){
   if(g.fmustmiss.length)return "missed_risk";
   if(g.safety.length)return "unsafe";
   if(g.waitmild.length)return "waitmild";
-  const clean=g.tn===0;
+  // 1本までの余計な検査で最上位を取り消すのは厳しすぎる。害のある検査は別で、
+  // 負の重みが1つでもあれば tn はそれ以下に下がるので、ここを通らない。
+  const clean=g.tn>=-1;
   if(g.ok===1)return g.total>=70?"near_ok":"near";
   // 当てはまらない括りを最後まで外せていなければ、最上位には置かない。
   if(g.fwrong)return "wide";
@@ -123,7 +127,13 @@ function opdEnd(c,s){
   // 挙げたうえで外すことが求められる括り。落とせば、当てた病名が当て推量と見分けられない。
   const weighmiss=(c.fweigh||[]).filter(i=>!(s.fr||[]).includes(i)).length;
   // 診断が合い、手順も踏んでいても、主たる治療の中身が弱ければ最上位ではない。
-  const cp=c.caps||{tx:25};
+  const cp=c.caps||{hx:20,tx:25};
+  // 問診と診察が薄いまま最上位は出さない。合計点では、検査・大枠・診断・治療で
+  // 埋め合わせがきいてしまう。病歴と身体所見は、ほかで代えられるものではない。
+  if(g.hx<Math.round((cp.hx||20)*0.7))return "good";
+  // この症例で欠かせない手当て。引き金を断つ、緊急の電解質異常を是正するといった手は、
+  // 病名が合っていても打たなければならない。打っていない経過は「詰めが甘い」では済まない。
+  if((c.txmust||[]).some(i=>!s.tx.includes(i)))return "missed_tx";
   return g.total>=85&&clean&&!keymiss&&!weighmiss&&(!c.mainbest||g.mains[0]===c.mainbest)&&g.tx>=Math.round(cp.tx*0.8)?"best":"good";
 }
 
@@ -188,7 +198,7 @@ function opdBackFr(){ // 鑑別から大枠に戻る（まだ診断は選んで�
   opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
 }
 function opdBackTest(){ // 大枠から検査に戻って追加する
-  opd.h.todx=false;opd.sel=[];opd.q="";opd.cat="";
+  opd.h.todx=false;opd.h.tback=(opd.h.tback||0)+1;opd.sel=[];opd.q="";opd.cat="";
   opd.s=opdPlay(opd.c,opd.h);opdSave();render(true);
 }
 function opdSetDx(id){opd.h.dx=id;opd.sel=[];opd.s=opdPlay(opd.c,opd.h);opdSave();render(true)}
@@ -376,6 +386,24 @@ function opdReview(){
   <p class="sub">正解の括りと並べて最後まで残していました。これは誤りではなく、むしろ外来で踏むべき手順です。ただし「両方挙げておけば当たる」で終わらせず、何を根拠に外したのかを言えるかどうかが分かれ目になります。</p>
   <ul>${frkept.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
   ${wide?`<p class="note">${esc(wide)}</p>`:""}
+  ${(c.reason||[]).length?`<h2>討論者はこう絞った</h2>
+  <p class="sub">この症例は ${esc((c.refs[c.reasonsrc]||{}).name||"")} に載った症例検討会をもとにしています。壇上の医師が、どの順で何を束ね、どこで何を外したのかを、下に段で並べました。読んだうえで自分の言葉に直したもので、原文ではありません。</p>
+  <ol class="reason">${c.reason.map((st,i)=>{
+    const pick=(st.frames||[]).filter(k=>(opd.s.fr||[]).includes(k));
+    const miss=(st.frames||[]).filter(k=>!(opd.s.fr||[]).includes(k));
+    const tdid=(st.tests||[]).filter(k=>(opd.s.tests||[]).includes(k));
+    const tnot=(st.tests||[]).filter(k=>!(opd.s.tests||[]).includes(k));
+    return `<li><strong>${esc(st.label)}</strong><p>${esc(st.text)}</p>${
+      (st.frames||[]).length?`<p class="sub">あなたの見立て：${
+        pick.length?`「${pick.map(k=>esc(opdById(c,"frames",k).label)).join("」「")}」を挙げていました`:""}${
+        pick.length&&miss.length?"。":""}${
+        miss.length?`「${miss.map(k=>esc(opdById(c,"frames",k).label)).join("」「")}」は挙げていません`:""}。</p>`:""}${
+      (st.tests||[]).length?`<p class="sub">あなたの選択：${
+        tdid.length?`「${tdid.map(k=>esc(opdById(c,"tests",k).label)).join("」「")}」を出していました`:""}${
+        tdid.length&&tnot.length?"。":""}${
+        tnot.length?`「${tnot.map(k=>esc(opdById(c,"tests",k).label)).join("」「")}」は出していません`:""}。</p>`:""}</li>`;
+  }).join("")}</ol>`:""}
+
   <h2>問診と診察</h2>
   ${got.length?`<h3>押さえられたこと</h3><ul>${got.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
   ${miss.length?`<h3>聞けていないこと</h3><ul>${miss.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}<br><span class="sub">返ってきたはずの答え：${esc(x.text)}</span></li>`).join("")}</ul>`:`<p>重要な項目はすべて押さえられていました。</p>`}

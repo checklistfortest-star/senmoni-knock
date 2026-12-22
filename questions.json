@@ -1,5 +1,5 @@
 {
- "version": "2026-12-20.2",
+ "version": "2026-12-22",
  "questions": [
   {
    "id": "gi-001",
@@ -9549,7 +9549,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "chem",
@@ -9562,7 +9563,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "crp",
@@ -9575,7 +9577,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "coag",
@@ -9588,7 +9591,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hba1c",
@@ -9601,7 +9605,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "tsh",
@@ -9614,7 +9619,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "spep",
@@ -9627,7 +9633,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "wait1w",
@@ -9640,7 +9647,8 @@
      "ev": [],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "wait1m",
@@ -9655,7 +9663,8 @@
      ],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "sil2r",
@@ -9668,7 +9677,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "kl6",
@@ -9681,7 +9691,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "tumor",
@@ -9694,7 +9705,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "anca",
@@ -9709,7 +9721,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "iif",
@@ -9724,7 +9737,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ana",
@@ -9737,7 +9751,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ccp",
@@ -9750,7 +9765,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "gbm",
@@ -9765,7 +9781,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "comp",
@@ -9778,7 +9795,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cryo",
@@ -9791,7 +9809,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "autopanel",
@@ -9804,7 +9823,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bcx",
@@ -9817,7 +9837,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "viral",
@@ -9830,7 +9851,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "igra",
@@ -9843,7 +9865,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ucx",
@@ -9856,7 +9879,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "proc",
@@ -9869,7 +9893,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ua",
@@ -9882,7 +9907,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "usedi",
@@ -9897,7 +9923,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "upcr",
@@ -9910,7 +9937,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bence",
@@ -9923,7 +9951,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ctabd",
@@ -9936,7 +9965,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cxr",
@@ -9951,7 +9981,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ct",
@@ -9966,7 +9997,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "echo",
@@ -9979,7 +10011,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "uskidney",
@@ -9992,7 +10025,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "sinus",
@@ -10005,7 +10039,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "headmri",
@@ -10018,7 +10053,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "pet",
@@ -10031,7 +10067,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "gf",
@@ -10044,7 +10081,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ncs",
@@ -10059,7 +10097,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "spiro",
@@ -10072,7 +10111,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ecg",
@@ -10085,7 +10125,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bx_kidney",
@@ -10112,7 +10153,8 @@
       "lic": "https://creativecommons.org/licenses/by/4.0/",
       "mod": "PASM染色の区画のみを切り出し、記号を除いて大きさを調整",
       "own": ""
-     }
+     },
+     "free": false
     },
     {
      "id": "bx_skin",
@@ -10125,7 +10167,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bx_nerve",
@@ -10138,7 +10181,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bmbx",
@@ -10151,7 +10195,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     }
    ],
    "fcats": [
@@ -10771,6 +10816,9 @@
    "hxmust": [],
    "fweigh": [],
    "mainbest": "",
+   "txmust": [],
+   "reason": [],
+   "reasonsrc": "",
    "verified": {
     "date": "2026-12-19",
     "levels": [
@@ -11083,7 +11131,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cbc",
@@ -11096,7 +11145,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "alb",
@@ -11109,7 +11159,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "renal",
@@ -11122,7 +11173,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ck",
@@ -11135,7 +11187,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "coag",
@@ -11151,7 +11204,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "nh3",
@@ -11166,7 +11220,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "chole_test",
@@ -11179,7 +11234,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hbv",
@@ -11194,7 +11250,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hcv",
@@ -11207,7 +11264,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hav",
@@ -11222,7 +11280,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hev",
@@ -11235,7 +11294,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ebv_cmv",
@@ -11248,7 +11308,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hsv",
@@ -11261,7 +11322,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ana",
@@ -11276,7 +11338,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "sma",
@@ -11291,7 +11354,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "igg",
@@ -11306,7 +11370,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ama",
@@ -11321,7 +11386,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "dlst",
@@ -11336,7 +11402,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "copper",
@@ -11351,7 +11418,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "iron",
@@ -11364,7 +11432,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "thyroid",
@@ -11377,7 +11446,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "preg_test",
@@ -11390,7 +11460,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "tumor",
@@ -11403,7 +11474,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cxr",
@@ -11418,7 +11490,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "igra",
@@ -11431,7 +11504,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "us",
@@ -11444,7 +11518,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ct",
@@ -11459,7 +11534,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "mrcp",
@@ -11472,7 +11548,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "ercp",
@@ -11485,7 +11562,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "bx_liver",
@@ -11512,7 +11590,8 @@
       "lic": "https://creativecommons.org/licenses/by/4.0/",
       "mod": "余白を切り落として大きさを調整（矢印は原図のもの）",
       "own": ""
-     }
+     },
+     "free": false
     },
     {
      "id": "wait3d",
@@ -11527,7 +11606,8 @@
      ],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "wait2w",
@@ -11543,7 +11623,8 @@
      ],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     }
    ],
    "fcats": [
@@ -12295,6 +12376,9 @@
    "fcost": 2,
    "txmax": 61,
    "hxmust": [],
+   "txmust": [],
+   "reason": [],
+   "reasonsrc": "",
    "verified": {
     "date": "2026-12-19",
     "levels": [
@@ -12681,7 +12765,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "crp",
@@ -12694,7 +12779,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "alb",
@@ -12709,7 +12795,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "iron",
@@ -12722,7 +12809,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "chem",
@@ -12737,7 +12825,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "vitamin",
@@ -12752,7 +12841,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "thyroid",
@@ -12765,7 +12855,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "tumor_marker",
@@ -12778,7 +12869,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "calpro",
@@ -12793,7 +12885,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "fob",
@@ -12808,7 +12901,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "stool_cx",
@@ -12823,7 +12917,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cdiff",
@@ -12836,7 +12931,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "parasite",
@@ -12849,7 +12945,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "stool_fat",
@@ -12862,7 +12959,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "igra",
@@ -12877,7 +12975,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "chest_xr",
@@ -12892,7 +12991,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hbv_hcv",
@@ -12905,7 +13005,8 @@
      "ev": [],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cmv",
@@ -12918,7 +13019,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "betad",
@@ -12931,7 +13033,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "hiv",
@@ -12944,7 +13047,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "cs",
@@ -12971,7 +13075,8 @@
       "lic": "https://creativecommons.org/licenses/by/4.0/",
       "mod": "該当パネルのみ切り出し、パネル記号を除いた",
       "own": ""
-     }
+     },
+     "free": false
     },
     {
      "id": "egd",
@@ -12986,7 +13091,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "capsule",
@@ -12999,7 +13105,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "mri_pelvis",
@@ -13026,7 +13133,8 @@
       "lic": "https://creativecommons.org/licenses/by/4.0/",
       "mod": "上段の2枚のみ切り出し、幅を縮小",
       "own": ""
-     }
+     },
+     "free": false
     },
     {
      "id": "ct_abd",
@@ -13041,7 +13149,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "mre",
@@ -13056,7 +13165,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "abd_xr",
@@ -13069,7 +13179,8 @@
      "ev": [],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "us_abd",
@@ -13084,7 +13195,8 @@
      ],
      "core": false,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "biopsy",
@@ -13099,7 +13211,8 @@
      ],
      "core": true,
      "wait": false,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "wait1m",
@@ -13114,7 +13227,8 @@
      ],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     },
     {
      "id": "wait3m",
@@ -13129,7 +13243,8 @@
      ],
      "core": false,
      "wait": true,
-     "img": null
+     "img": null,
+     "free": false
     }
    ],
    "fcats": [
@@ -13908,6 +14023,9 @@
    "tcost": 1,
    "fmax": 15,
    "txmax": 70,
+   "txmust": [],
+   "reason": [],
+   "reasonsrc": "",
    "verified": {
     "id": "opd-003",
     "title": "3か月続く下痢で受診した25歳男性",
@@ -13964,6 +14082,1935 @@
     "paths": 14,
     "note": "3レベルすべてが独立に動かし、原文と逐語照合した。教授役は採点器をPythonに移植して総当たりした。"
    }
+  },
+  {
+   "id": "opd-004",
+   "rev": 1,
+   "who": "68歳・男性",
+   "title": "血圧が高く腎機能が悪いと紹介された68歳男性",
+   "level": "内科外来・新患",
+   "about": "外来に新しく来た患者を、問診から治療まで通して診ます。急変はしません。",
+   "place": "内科外来（紹介の予約枠）",
+   "intro": "68歳男性。近所の医院で測った血圧が202/104mmHg、採血でクレアチニン3.6mg/dLと言われ、紹介状を持って受診した。頭痛も胸の痛みもなく、息苦しさもない。「血圧の薬は1年2か月前にやめたんです。下がりすぎてふらついたので」と本人は言う。待合室から診察室まで、杖なしで歩いてきた。",
+   "ph": "本人が「もう済んだこと」と思っている出来事は、こちらから尋ねないかぎり語られない",
+   "related": [
+    "rhe-002",
+    "end-006"
+   ],
+   "links": [
+    "rhe-002",
+    "end-006"
+   ],
+   "hxcats": [
+    "今回の経過",
+    "この1年半のこと",
+    "薬と治療の歴史",
+    "ほかの臓器の症状",
+    "背景",
+    "診察"
+   ],
+   "hx": [
+    {
+     "id": "hx_when",
+     "cat": "今回の経過",
+     "label": "いつから、どういう順番で起きたか",
+     "text": "順に聞くと、こうなる。1年半前に顔と体幹、手足の皮膚が黒ずんだ。1年2か月前から足がむくみ、立ちくらみが出た。5か月前から階段がつらくなった。1週間前から指先が痛い。降圧薬をやめてから血圧が高いと言われたのは、今日が初めてである。",
+     "words": [
+      "いつから",
+      "経過",
+      "順番",
+      "始まり"
+     ],
+     "w": 6,
+     "note": "出来事を時間順に並べ直すだけで、何が先行しているかが見える。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_skin",
+     "cat": "この1年半のこと",
+     "label": "皮膚の色と硬さの変化を聞く",
+     "text": "1年半前、顔・体幹・手足の皮膚が黒ずんだ。近くの皮膚科にかかったが、病名はつかなかった。半年ほど前からは「手の甲の皮がつまめなくなった」と感じている。指を曲げにくい。本人は年のせいだと思っていた。",
+     "words": [
+      "皮膚",
+      "色",
+      "黒ずみ",
+      "硬い",
+      "つまめない",
+      "色素"
+     ],
+     "w": 12,
+     "note": "色の変化と硬さの変化は別のものである。どちらを束ねるかで鑑別が変わる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_raynaud",
+     "cat": "この1年半のこと",
+     "label": "寒いときに指の色が変わるか",
+     "text": "「冬に指先が白くなって、そのあと紫になります。何年も前から」と言う。本人は冷え性だと思っていた。",
+     "words": [
+      "レイノー",
+      "寒い",
+      "白く",
+      "紫",
+      "冷え"
+     ],
+     "w": 9,
+     "note": "レイノー現象。強皮症では多くの場合、ほかの症状より何年も先に出る。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_finger",
+     "cat": "この1年半のこと",
+     "label": "指先の痛みと傷について聞く",
+     "text": "1週間前から、複数の指の先に痛い潰瘍ができた。治りが悪い。以前にも小さな傷ができて、治ったあとに指先がへこんだことがある。",
+     "words": [
+      "指先",
+      "潰瘍",
+      "傷",
+      "痛い",
+      "へこみ"
+     ],
+     "w": 9,
+     "note": "指尖潰瘍と陥凹性瘢痕。末梢の血流が長く絶たれてきた証である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_muscle",
+     "cat": "この1年半のこと",
+     "label": "力が入りにくくなっていないか",
+     "text": "5か月前から、階段を上がるのと椅子から立ち上がるのがつらい。手に持った物を落とすことはない。しびれもない。",
+     "words": [
+      "筋力",
+      "階段",
+      "立ち上がり",
+      "力",
+      "筋肉"
+     ],
+     "w": 9,
+     "note": "近位筋の筋力低下。遠位が保たれていることが、神経障害と分ける手がかりになる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_steroid",
+     "cat": "薬と治療の歴史",
+     "label": "最近始めた薬、やめた薬をすべて聞く",
+     "text": "3か月前、別の医師に「原因ははっきりしないが」と言われ、プレドニゾロン40mg/日を始めた。階段は少し楽になった。1週間前、同じ医師が30mgに減らした。指先が痛みだしたのは、ちょうどその頃である。ほかに胃薬（ファモチジン）を飲んでいる。",
+     "words": [
+      "薬",
+      "ステロイド",
+      "プレドニゾロン",
+      "内服",
+      "最近"
+     ],
+     "w": 16,
+     "note": "プレドニゾロン40mg/日を3か月。強皮症腎クリーゼの最も強い引き金である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_bpmed",
+     "cat": "薬と治療の歴史",
+     "label": "降圧薬をやめた経緯を聞く",
+     "text": "60代前半に高血圧と言われ、アムロジピン・ヒドロクロロチアジド・ロサルタンの3剤を飲んでいた。1年2か月前、立ちくらみが出て自宅の収縮期血圧が80台になり、自分で3剤ともやめた。立ちくらみは消えた。心エコーは異常なしと言われている。以後、自宅の収縮期血圧は100〜110で落ち着いていた。",
+     "words": [
+      "降圧薬",
+      "やめた",
+      "血圧の薬",
+      "自宅血圧",
+      "中止"
+     ],
+     "w": 12,
+     "note": "3剤を飲んでいた人が、やめて血圧が正常化した。この向きの変化は、普通は起こらない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_weight",
+     "cat": "ほかの臓器の症状",
+     "label": "体重の変化を聞く",
+     "text": "この1年で13kg減った。食欲は落ちていない。",
+     "words": [
+      "体重",
+      "痩せ",
+      "減少"
+     ],
+     "w": 7,
+     "note": "食欲が保たれたままの体重減少。悪性腫瘍と全身性の炎症の両方を考える。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_swallow",
+     "cat": "ほかの臓器の症状",
+     "label": "飲み込みにくさや胸やけがないか",
+     "text": "「つかえる感じはありません。胸やけもない」と言う。",
+     "words": [
+      "嚥下",
+      "飲み込み",
+      "つかえ",
+      "胸やけ",
+      "逆流"
+     ],
+     "w": 6,
+     "note": "強皮症では食道の蠕動が落ちることが多い。この患者にはない。ないことを確かめておくのも、診断の一部である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_urine",
+     "cat": "ほかの臓器の症状",
+     "label": "尿の量と色を聞く",
+     "text": "「この2〜3日、量が減っている気がします。色は普通です」と言う。",
+     "words": [
+      "尿",
+      "尿量",
+      "おしっこ",
+      "色"
+     ],
+     "w": 7,
+     "note": "乏尿。強皮症腎クリーゼの急性腎障害はしばしば乏尿を伴う。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_organ",
+     "cat": "ほかの臓器の症状",
+     "label": "頭痛・見えにくさ・胸痛・息切れを確かめる",
+     "text": "どれもないと言う。咳も痰もない。夜に息苦しくて起きることもない。",
+     "words": [
+      "頭痛",
+      "視力",
+      "見えにくい",
+      "胸痛",
+      "息切れ",
+      "呼吸"
+     ],
+     "w": 8,
+     "note": "高血圧が臓器を侵しているかを問う質問である。症状がないことは、まだ侵されていないことを意味しない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "hx_bg",
+     "cat": "背景",
+     "label": "家族歴・嗜好・仕事を聞く",
+     "text": "腎臓病や膠原病の家族歴はない。喫煙も飲酒もしない。退職した会社員で、屋外で過ごす時間は長くない。",
+     "words": [
+      "家族歴",
+      "喫煙",
+      "飲酒",
+      "仕事",
+      "職業"
+     ],
+     "w": 4,
+     "note": "この症例では決め手にならないが、聞いておくべき背景ではある。",
+     "ev": []
+    },
+    {
+     "id": "ex_vital",
+     "cat": "診察",
+     "label": "バイタルを測る（血圧は両腕で）",
+     "text": "体温36.5℃、血圧 右197/103・左195/101mmHg、脈拍66/分・整、呼吸18/分、SpO2 99%（室内気）。BMI 23.2。",
+     "words": [
+      "バイタル",
+      "血圧",
+      "脈",
+      "体温",
+      "両腕"
+     ],
+     "w": 9,
+     "note": "左右差なし。収縮期200近い。自宅で100〜110だった人の、今の値である。強皮症腎クリーゼの血圧の目安は、140/90mmHgを超えること、または普段の値から収縮期で30mmHg以上の上昇があることとされる。この患者は100〜110から197で、後者の基準を大きく超えている。逆に言えば、普段が90の人が125になっただけでも、この病気は起こりうる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_skin",
+     "cat": "診察",
+     "label": "皮膚の硬さを、範囲を決めて触る",
+     "text": "前腕・手・手指は高度に硬い。手背の皮膚はつまめない。顔・前胸部・上腕は中等度、腹部・下腿・足は軽度に硬い。肘から中枢にも硬化が及んでいる。毛細血管拡張は見当たらない。",
+     "words": [
+      "皮膚",
+      "硬化",
+      "触診",
+      "つまむ",
+      "範囲",
+      "硬い"
+     ],
+     "w": 16,
+     "note": "肘より中枢まで及ぶ皮膚硬化。これがあるかないかで、病気の土台そのものが変わる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_nail",
+     "cat": "診察",
+     "label": "爪のつけ根の毛細血管を見る",
+     "text": "爪郭の毛細血管は拡張した係蹄が目立ち、ところどころ毛細血管が消えている（脱落）。",
+     "words": [
+      "爪",
+      "爪郭",
+      "毛細血管",
+      "キャピラロスコピー"
+     ],
+     "w": 12,
+     "note": "拡張と脱落が同じ視野にあること。レイノー現象が一次性か二次性かを分ける所見である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_hand",
+     "cat": "診察",
+     "label": "指先と手指を診る",
+     "text": "複数の指尖に有痛性の潰瘍がある。指先にはへこんだ瘢痕が複数ある。手指は軽く屈曲したまま伸びきらない。",
+     "words": [
+      "指",
+      "手",
+      "潰瘍",
+      "瘢痕",
+      "拘縮"
+     ],
+     "w": 10,
+     "note": "潰瘍は今の虚血、陥凹性瘢痕は過去の虚血。年月の長さが手に残っている。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_edema",
+     "cat": "診察",
+     "label": "浮腫と頸静脈を診る",
+     "text": "足から脛の中ほどまで圧痕性浮腫がある。頸静脈の怒張はない。",
+     "words": [
+      "浮腫",
+      "むくみ",
+      "頸静脈",
+      "圧痕"
+     ],
+     "w": 8,
+     "note": "浮腫があるのに頸静脈は上がっていない。心不全だけでは説明しにくい。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_fundus",
+     "cat": "診察",
+     "label": "眼底を見る",
+     "text": "乳頭浮腫はない。細動脈の軽度の狭細化があるが、出血や軟性白斑は見られない。",
+     "words": [
+      "眼底",
+      "乳頭",
+      "網膜",
+      "眼"
+     ],
+     "w": 9,
+     "note": "収縮期200の人の眼底に、急性の変化がない。この高血圧がいつから続いているのかを測る物差しになる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ex_chest",
+     "cat": "診察",
+     "label": "心音と肺音を聴く",
+     "text": "心音は整で雑音なし。心膜摩擦音もない。左下肺野の背側にごく弱い捻髪音を聴く。",
+     "words": [
+      "心音",
+      "肺音",
+      "聴診",
+      "雑音",
+      "捻髪音"
+     ],
+     "w": 6,
+     "note": "下肺野の捻髪音。強皮症では間質性肺疾患が高率に合併するが、この患者は浮腫と胸水があり、溢水でも同じ音が出る。ここでは分けられない。",
+     "ev": [
+      "nejm"
+     ]
+    }
+   ],
+   "tcats": [
+    "採血（腎と電解質）",
+    "採血（血球と溶血）",
+    "尿を調べる",
+    "自己抗体を調べる",
+    "ほかの原因を外す",
+    "画像で見る",
+    "組織を見る",
+    "経過を見る"
+   ],
+   "tests": [
+    {
+     "id": "bld_renal",
+     "cat": "採血（腎と電解質）",
+     "label": "腎機能・電解質",
+     "result": "Cr 3.62mg/dL、BUN 128mg/dL、Na 137、K 6.5mEq/L、Cl 103、HCO3- 24mEq/L、アニオンギャップ 10。",
+     "words": [
+      "腎機能",
+      "クレアチニン",
+      "BUN",
+      "電解質",
+      "カリウム"
+     ],
+     "w": 10,
+     "note": "腎不全と高カリウム血症。ベースラインのクレアチニンが分からないのが、この症例の難しさである。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "cbc",
+     "cat": "採血（血球と溶血）",
+     "label": "血算",
+     "result": "Hb 8.4g/dL、Ht 25.2%、MCV 93、血小板 4.8万/μL、白血球 7,800/μL。",
+     "words": [
+      "血算",
+      "CBC",
+      "ヘモグロビン",
+      "血小板",
+      "貧血"
+     ],
+     "w": 10,
+     "note": "貧血と血小板減少が同時にある。この2つが揃ったら、必ず塗抹を見る。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "smear",
+     "cat": "採血（血球と溶血）",
+     "label": "末梢血塗抹",
+     "result": "赤血球の大小不同と変形が著明で、破砕赤血球が多数見られる。ヘルメット細胞もある。血小板と顆粒球の形態は正常。",
+     "words": [
+      "塗抹",
+      "破砕赤血球",
+      "シストサイト",
+      "血液像",
+      "末梢血"
+     ],
+     "w": 14,
+     "note": "破砕赤血球。赤血球が物理的に壊されていることを、直接その目で見た所見である。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": {
+      "src": "img/schisto.webp",
+      "alt": "末梢血塗抹。変形した赤血球のなかに、角ばった破片のような赤血球が複数見える",
+      "read": "正常な赤血球は丸く、中央がやや淡い。ここでは、三角形や半月形に角ばった小さな赤血球（破砕赤血球）が混じっている。ヘルメットのように一辺が直線で切り落とされたように見えるものもある。中央やや右下、左下、右下に見える。強拡大の1視野に数個あれば、所見として取る。",
+      "w": 1127,
+      "h": 845,
+      "credit": "Yan F, et al. Front Oncol 2026;16:1755142, Fig. 1B",
+      "url": "https://doi.org/10.3389/fonc.2026.1755142",
+      "licname": "CC BY 4.0",
+      "lic": "https://creativecommons.org/licenses/by/4.0/",
+      "mod": "右の1枚（強拡大）のみ切り出し、パネル記号を除いた",
+      "own": ""
+     },
+     "free": false
+    },
+    {
+     "id": "hemolysis",
+     "cat": "採血（血球と溶血）",
+     "label": "ハプトグロビン・LDH・網赤血球・ビリルビン",
+     "result": "ハプトグロビン 10mg/dL未満、LDH 1,180U/L、網赤血球 3.5%、総ビリルビン 1.6mg/dL（直接 0.4）。",
+     "words": [
+      "ハプトグロビン",
+      "LDH",
+      "網赤血球",
+      "溶血",
+      "ビリルビン"
+     ],
+     "w": 12,
+     "note": "溶血の裏づけ。ハプトグロビンが測定感度以下まで落ちるのは、血管内溶血である。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "coombs",
+     "cat": "採血（血球と溶血）",
+     "label": "直接クームス試験",
+     "result": "陰性。",
+     "words": [
+      "クームス",
+      "直接",
+      "自己免疫性溶血"
+     ],
+     "w": 6,
+     "note": "陰性であることが大事。免疫性の溶血ではなく、赤血球が機械的に壊れていることになる。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "coag",
+     "cat": "採血（血球と溶血）",
+     "label": "凝固（PT・APTT・フィブリノゲン・D-ダイマー）",
+     "result": "PT-INR 1.1、APTT 31秒、フィブリノゲン 310mg/dL、D-ダイマー 2.8μg/mL。",
+     "words": [
+      "凝固",
+      "PT",
+      "APTT",
+      "フィブリノゲン",
+      "Dダイマー",
+      "DIC"
+     ],
+     "w": 8,
+     "note": "凝固は保たれ、フィブリノゲンも下がっていない。DICは考えにくくなる。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "ua",
+     "cat": "尿を調べる",
+     "label": "尿定性・尿沈渣",
+     "result": "潜血3+、蛋白2+。沈渣の赤血球10〜20/HPF。赤血球円柱は見られない。尿蛋白/クレアチニン比 1.1g/gCr。",
+     "words": [
+      "尿",
+      "尿検査",
+      "沈渣",
+      "蛋白",
+      "潜血"
+     ],
+     "w": 10,
+     "note": "蛋白尿は軽度で、赤血球円柱もない。糸球体腎炎と呼ぶには所見が乏しい、という読み方をする。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "crp",
+     "cat": "採血（腎と電解質）",
+     "label": "CRP・赤沈",
+     "result": "CRP 0.9mg/dL（基準 0.14以下）。赤沈 12mm/時。",
+     "words": [
+      "CRP",
+      "炎症",
+      "赤沈",
+      "ESR",
+      "血沈"
+     ],
+     "w": 8,
+     "note": "炎症の指標はほとんど上がっていない。血管炎や感染症が主役なら、これでは説明しにくい。強皮症腎クリーゼは血管が詰まる病態であって、炎症の病態ではない。「熱もなく、炎症反応も上がらないのに、臓器が壊れていく」という組み合わせ自体が手がかりになる。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "ana",
+     "cat": "自己抗体を調べる",
+     "label": "抗核抗体",
+     "result": "1,280倍、homogeneous パターン。",
+     "words": [
+      "抗核抗体",
+      "ANA",
+      "自己抗体"
+     ],
+     "w": 10,
+     "note": "高力価。土台に自己免疫性の結合組織病があることを裏づける。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "scl70",
+     "cat": "自己抗体を調べる",
+     "label": "強皮症に関する自己抗体（抗Scl-70・抗セントロメア・抗RNAポリメラーゼIII）",
+     "result": "抗Scl-70（抗トポイソメラーゼI）抗体 陽性。抗セントロメア抗体 陰性。（後日判明）抗RNAポリメラーゼIII抗体 陰性。",
+     "words": [
+      "Scl-70",
+      "トポイソメラーゼ",
+      "セントロメア",
+      "RNAポリメラーゼ",
+      "強皮症"
+     ],
+     "w": 12,
+     "note": "抗Scl-70陽性はびまん皮膚硬化型に多い。抗RNAポリメラーゼIII陰性は、腎クリーゼを否定しない。この患者は陰性でも起こした。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "dsdna",
+     "cat": "自己抗体を調べる",
+     "label": "抗dsDNA抗体・抗Sm抗体",
+     "result": "（後日判明）抗dsDNA抗体 陰性。抗Sm抗体 陰性。",
+     "words": [
+      "dsDNA",
+      "Sm",
+      "ループス",
+      "SLE",
+      "全身性エリテマトーデス"
+     ],
+     "w": 10,
+     "note": "抗核抗体が1,280倍、補体が低い、血小板が減っている、腎機能が悪い。これだけ揃えばループス腎炎は必ず鑑別に挙げる。抗dsDNAと抗Smは、それを外すために測る。homogeneousパターンだけでは、どちらとも決まらない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "u1rnp",
+     "cat": "自己抗体を調べる",
+     "label": "抗U1-RNP抗体",
+     "result": "（後日判明）陰性。",
+     "words": [
+      "U1-RNP",
+      "RNP",
+      "MCTD",
+      "混合性結合組織病"
+     ],
+     "w": 7,
+     "note": "混合性結合組織病を鑑別に挙げるなら、この抗体を測らずには進めない。診断に欠かせない抗体である。陰性なら、重なりを考える理由は弱くなる。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "myositis",
+     "cat": "自己抗体を調べる",
+     "label": "筋炎に関する自己抗体・CK・アルドラーゼ",
+     "result": "（後日判明）CK 142U/L、アルドラーゼ 6.8U/L。筋炎特異的自己抗体は陰性。",
+     "words": [
+      "筋炎",
+      "CK",
+      "アルドラーゼ",
+      "myositis",
+      "抗ARS"
+     ],
+     "w": 6,
+     "note": "CKが上がっていない。近位筋の症状はあるが、筋が壊れている所見は乏しい。アルドラーゼ6.8は施設の基準によっては軽度高値だが、この酵素は赤血球にも多く、溶血があれば上がる。ここでは筋の所見として重くは取れない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "adamts13",
+     "cat": "ほかの原因を外す",
+     "label": "ADAMTS13活性",
+     "result": "（後日判明）52%（重症欠損なし）。",
+     "words": [
+      "ADAMTS13",
+      "TTP",
+      "血栓性血小板減少性紫斑病"
+     ],
+     "w": 14,
+     "note": "重症欠損がないので、TTPは考えにくくなる。ただし結果が返るのは数日先で、治療の開始を待つわけにはいかない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "plasmic",
+     "cat": "ほかの原因を外す",
+     "label": "PLASMICスコアを計算する",
+     "result": "血小板3万未満 0点（4.8万）、溶血あり 1点、活動性の悪性腫瘍なし 1点、移植歴なし 1点、MCV 90未満 0点（93）、INR 1.5未満 1点、Cr 2.0未満 0点（3.62）。→ 合計4点。0〜4点は低リスクである。",
+     "words": [
+      "PLASMIC",
+      "スコア",
+      "TTP",
+      "確率"
+     ],
+     "w": 10,
+     "note": "ベッドサイドでTTPらしさを見積もる。4点は低リスクで、ADAMTS13の結果を待たずに別の原因を考えてよい根拠になる。なお体重が13kg減っているので、「活動性の悪性腫瘍なし」は今わかっている範囲での話である。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "comp",
+     "cat": "ほかの原因を外す",
+     "label": "補体（C3・C4・CH50）",
+     "result": "C3 68mg/dL（基準 73〜138）、C4 9mg/dL（基準 11〜31）と、ともに低値。CH50 26U/mL（基準 30〜50）。",
+     "words": [
+      "補体",
+      "C3",
+      "C4",
+      "CH50"
+     ],
+     "w": 6,
+     "note": "低補体は非典型溶血性尿毒症症候群を思わせるが、強皮症腎クリーゼでも低補体の報告がある。これだけでは決まらない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "anca",
+     "cat": "ほかの原因を外す",
+     "label": "ANCA（MPO・PR3）",
+     "result": "（後日判明）MPO-ANCA、PR3-ANCAとも陰性。",
+     "words": [
+      "ANCA",
+      "MPO",
+      "PR3",
+      "血管炎"
+     ],
+     "w": 9,
+     "note": "国内のCQ01は、全身性強皮症の腎障害ではANCA関連糸球体腎炎と薬剤性腎障害との鑑別を推奨している（推奨度1）。1990年代に日本から、高血圧を伴わずMPO-ANCA陽性の腎障害が全身性強皮症に合併すると報告された。合併頻度は0.2〜6%とされる。測るべき検査である。ただし結果が返るのは後日で、これを待って治療を遅らせてはいけない。",
+     "ev": [
+      "cq"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "apl",
+     "cat": "ほかの原因を外す",
+     "label": "抗リン脂質抗体",
+     "result": "（後日判明）ループスアンチコアグラント・抗カルジオリピン抗体ともに陰性。",
+     "words": [
+      "抗リン脂質",
+      "ループスアンチコアグラント",
+      "カルジオリピン",
+      "APS"
+     ],
+     "w": 4,
+     "note": "抗リン脂質抗体症候群性腎症も、高血圧と腎障害を起こす。外しておく。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "bc",
+     "cat": "ほかの原因を外す",
+     "label": "血液培養2セット",
+     "result": "（後日判明）発熱はないが2セット提出した。5日間で陰性。",
+     "words": [
+      "血培",
+      "血液培養",
+      "敗血症",
+      "心内膜炎"
+     ],
+     "w": 4,
+     "note": "感染症もTMAを起こす。発熱がなくても、心内膜炎は否定しきれない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "renin",
+     "cat": "ほかの原因を外す",
+     "label": "血漿レニン活性・アルドステロン",
+     "result": "（後日判明）血漿レニン活性 28ng/mL/hr と著明高値。アルドステロン 180pg/mL。",
+     "words": [
+      "レニン",
+      "アルドステロン",
+      "RAA",
+      "二次性高血圧"
+     ],
+     "w": 8,
+     "note": "レニンの著明高値。腎の細動脈が狭まり、レニン・アンジオテンシン系が歯止めなく回っていることを示す。この症例の病態そのものである。ただし実務では、これを測って診断するわけではないし、結果を待ってACE阻害薬を始めるのでもない。病態を理解するための一枚であって、診断の関門ではない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "cort",
+     "cat": "ほかの原因を外す",
+     "label": "コルチゾール・ACTH",
+     "result": "（後日判明）朝のコルチゾール 2.1μg/dL、ACTH 4pg/mL と、いずれも低値。",
+     "words": [
+      "コルチゾール",
+      "ACTH",
+      "副腎",
+      "副腎不全"
+     ],
+     "w": 0,
+     "note": "ステロイドを3か月飲んでいるので、下垂体・副腎が抑えられているだけである。そもそもプレドニゾロンを飲んだままの採血は解釈できない（免疫測定ではプレドニゾロン自体が交差反応することもある）。皮膚の黒ずみを副腎不全と考えると、ここで行き止まりになる。測っても点にはしないが、測ったこと自体を責めもしない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": true
+    },
+    {
+     "id": "ecg",
+     "cat": "画像で見る",
+     "label": "12誘導心電図",
+     "result": "洞調律。V2〜V5でT波が尖って背が高く、基部が狭い。QRS幅 94msで広がってはいない。P波も保たれている。ST-T変化はない。",
+     "words": [
+      "心電図",
+      "ECG",
+      "心電",
+      "T波",
+      "高カリウム"
+     ],
+     "w": 12,
+     "note": "カリウム6.5を見たら、結果を待つ前に心電図を取る。テント状T波は高カリウム血症の最初に出る変化で、ここから先はP波の平低化、PR延長、QRS幅の増大へ進む。QRSが広がっていれば一刻を争う。この患者はまだT波の変化だけだが、これからACE阻害薬を入れるので、心電図をモニターしながら進めることになる。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "trop",
+     "cat": "画像で見る",
+     "label": "高感度トロポニン・NT-proBNP",
+     "result": "高感度トロポニンT 390ng/L（基準14以下）。NT-proBNP 2,840pg/mL。",
+     "words": [
+      "トロポニン",
+      "BNP",
+      "心筋",
+      "NT-proBNP"
+     ],
+     "w": 8,
+     "note": "トロポニンが上がっている。高血圧緊急症と腎障害による心筋傷害か、強皮症そのものの心筋炎か。連続して測らなければ決まらない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "echo",
+     "cat": "画像で見る",
+     "label": "心エコー",
+     "result": "左室駆出率 58%で、局所壁運動異常はない。左室壁は軽度に肥厚。三尖弁逆流から推定した右室収縮期圧 42mmHg。心嚢液はごく少量。",
+     "words": [
+      "心エコー",
+      "心臓超音波",
+      "EF",
+      "肺高血圧"
+     ],
+     "w": 7,
+     "note": "推定右室収縮期圧が高めで、肺高血圧の可能性がある。強皮症では肺高血圧のスクリーニングが要る。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "us_renal",
+     "cat": "画像で見る",
+     "label": "腎エコー",
+     "result": "両腎とも長径10cm台で萎縮はない。皮質のエコー輝度はやや上昇。水腎症はない。単純性嚢胞を数個認める。",
+     "words": [
+      "腎エコー",
+      "腎臓",
+      "超音波",
+      "水腎症"
+     ],
+     "w": 8,
+     "note": "腎後性を外し、腎が萎縮していないことを確かめる。萎縮がないことは、回復の余地が残っていることを意味する。",
+     "ev": [
+      "nejm"
+     ],
+     "core": true,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "ct_chest",
+     "cat": "画像で見る",
+     "label": "胸部CT（単純）",
+     "result": "びまん性で平滑な小葉間隔壁の肥厚、軽度の気管支壁肥厚、小葉中心性のすりガラス結節が、右下葉の底部に目立つ。主肺動脈は3.2cmと軽度拡大。右に少量の胸水。小さな食道裂孔ヘルニア。",
+     "words": [
+      "胸部CT",
+      "CT",
+      "間質",
+      "肺"
+     ],
+     "w": 7,
+     "note": "平滑な小葉間隔壁肥厚・気管支壁肥厚・胸水は、まず溢水の像として読む。強皮症の間質性肺疾患（NSIP型）なら、下葉優位のすりガラス影と網状影、牽引性気管支拡張を探すことになるが、水を引く前のこの画像では分けられない。間質性肺疾患があるかどうかは、全身状態が落ち着いてから高分解能CTと呼吸機能で評価し直す。主肺動脈3.2cmの拡大も、溢水のもとでの値である。造影剤は、この腎機能では避ける。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "ra_ct",
+     "cat": "画像で見る",
+     "label": "腎動脈の評価（エコー／造影CT）",
+     "result": "腎動脈エコーでは明らかな狭窄を示す加速血流はない。造影CTは、この腎機能では行わない方がよい。",
+     "words": [
+      "腎動脈",
+      "狭窄",
+      "RAS",
+      "造影"
+     ],
+     "w": 3,
+     "note": "高血圧が先で腎障害が後、という筋を追うなら調べる価値がある。ただしこの患者では、ほかの所見が別の方向を指している。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": true
+    },
+    {
+     "id": "renal_bx",
+     "cat": "組織を見る",
+     "label": "腎生検",
+     "result": "小葉間動脈の内膜増生と、同心円状の玉ねぎの皮のような線維化。フィブリン血栓を伴う。糸球体には半月体を認めない。",
+     "words": [
+      "腎生検",
+      "生検",
+      "組織",
+      "病理"
+     ],
+     "w": -6,
+     "note": "この所見は強皮症腎クリーゼに典型的だが、特異的ではない。ほかの血栓性微小血管症でも同じ像になる。そして今この患者は収縮期200の高血圧と血小板4.8万で、出血の危険が高い。診断は臨床で足りる。ここで生検に行く必要はない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "skin_bx",
+     "cat": "組織を見る",
+     "label": "皮膚生検",
+     "result": "真皮の膠原線維が緻密に増え、付属器が埋没している。",
+     "words": [
+      "皮膚生検",
+      "生検",
+      "真皮"
+     ],
+     "w": 0,
+     "note": "皮膚硬化の裏づけにはなるが、触れば分かることを確かめているにすぎない。今日の判断は変わらない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": false,
+     "img": null,
+     "free": true
+    },
+    {
+     "id": "wait_week",
+     "cat": "経過を見る",
+     "label": "降圧薬を出して、1週間後に再診とする",
+     "result": "4日後、尿がほとんど出なくなり救急搬送された。来院時クレアチニン 7.8mg/dL、K 7.4mEq/L、意識はもうろうとしている。緊急透析となった。腎機能はその後も戻らなかった。",
+     "words": [
+      "1週間",
+      "待つ",
+      "経過観察",
+      "再診"
+     ],
+     "w": -14,
+     "note": "待てる症例と待てない症例がある。収縮期200・クレアチニン3.6・血小板4.8万・破砕赤血球。この組み合わせは、今日のうちに手を打たなければならない側である。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": true,
+     "img": null,
+     "free": false
+    },
+    {
+     "id": "wait_month",
+     "cat": "経過を見る",
+     "label": "1か月後に再評価する",
+     "result": "2週間後に透析が始まり、以後離脱できなかった。",
+     "words": [
+      "1か月",
+      "様子を見る",
+      "経過"
+     ],
+     "w": -16,
+     "note": "問うまでもない。",
+     "ev": [
+      "nejm"
+     ],
+     "core": false,
+     "wait": true,
+     "img": null,
+     "free": false
+    }
+   ],
+   "fcats": [
+    "土台にどんな病気があるか",
+    "血球に何が起きているか",
+    "なぜ腎臓が悪いのか"
+   ],
+   "fexcl": [
+    [
+     "ssc",
+     "infect"
+    ],
+    [
+     "renin",
+     "prerenal"
+    ]
+   ],
+   "fmust": [
+    "ssc",
+    "tma",
+    "renin"
+   ],
+   "fweigh": [
+    "ttp_f",
+    "htn_first",
+    "anca_gn",
+    "dic",
+    "myositis",
+    "overlap",
+    "lupus_f"
+   ],
+   "fcost": 2,
+   "frames": [
+    {
+     "id": "ssc",
+     "cat": "土台にどんな病気があるか",
+     "label": "全身性強皮症（皮膚と血管が硬く狭くなる病気）",
+     "ok": 2,
+     "why": "肘より中枢まで及ぶ皮膚硬化、指尖潰瘍と陥凹性瘢痕、爪郭毛細血管の拡張と脱落、レイノー現象。この組み合わせは強皮症を強く示す。下肺野の捻髪音と胸部CTの間質影も、同じ土台から説明がつく。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "myositis",
+     "cat": "土台にどんな病気があるか",
+     "label": "炎症性の筋疾患（皮膚筋炎など）",
+     "ok": 1,
+     "why": "皮膚の黒ずみと近位筋の筋力低下だけを束ねると、ここに行き着く。実際、この患者は診断名のないままステロイドを出されている。しかしCKは上がらず、筋炎特異的自己抗体も陰性で、受診時に目立つのは黒ずみではなく硬化だった。束ね方を変えると、見える病気が変わる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "overlap",
+     "cat": "土台にどんな病気があるか",
+     "label": "重なり合う結合組織病（混合性結合組織病など）",
+     "ok": 1,
+     "why": "近位筋の症状がステロイドで多少改善したことから、筋炎が重なっている可能性は残る。この患者では筋炎の抗体が陰性だったが、最後まで候補として置いておく姿勢は正しい。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "lupus_f",
+     "cat": "土台にどんな病気があるか",
+     "label": "全身性エリテマトーデス",
+     "ok": 1,
+     "why": "抗核抗体が1,280倍、補体が低い、血小板が減っている、腎機能が急に悪化した。この組み合わせでループスを挙げないのは、むしろ危うい。挙げたうえで、抗dsDNAと抗Smを測り、皮膚を触って外していく括りである。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "infect",
+     "cat": "土台にどんな病気があるか",
+     "label": "感染症",
+     "ok": 0,
+     "why": "発熱がなく、CRPもESRもほとんど上がっていない。血液培養も陰性だった。感染性心内膜炎は血栓性微小血管症を起こしうるので考える価値はあるが、この患者を説明する土台ではない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "malig",
+     "cat": "土台にどんな病気があるか",
+     "label": "悪性腫瘍",
+     "ok": 0,
+     "why": "1年で13kgの体重減少は確かに気になる。ただし皮膚硬化・爪郭毛細血管の脱落・指尖潰瘍を説明しない。なお全身性強皮症は癌のリスクが高いので、年齢相応の検診は別に要る。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "adrenal",
+     "cat": "土台にどんな病気があるか",
+     "label": "副腎不全",
+     "ok": 0,
+     "why": "皮膚の黒ずみと体重減少から思いつく。だが副腎不全なら血圧は下がるはずで、この患者は収縮期200である。カリウム6.5はクレアチニン3.6の腎不全で説明がつく。コルチゾールが低いのは、ステロイドを3か月飲んでいるためである。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "tma",
+     "cat": "血球に何が起きているか",
+     "label": "血栓性微小血管症（細い血管で赤血球が削られている）",
+     "ok": 2,
+     "why": "ハプトグロビンが測定感度以下、LDH高値、貧血、クームス陰性、そして破砕赤血球。ここまでで微小血管障害性溶血性貧血となる。血小板減少が加われば血栓性微小血管症である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "mahaonly",
+     "cat": "血球に何が起きているか",
+     "label": "溶血はあるが、血管の問題ではない",
+     "ok": 0,
+     "why": "溶血の数字だけを見るとここで止まれてしまう。しかしクームスは陰性で、塗抹には破砕赤血球がある。赤血球は免疫で壊されたのではなく、物理的に削られている。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "dic",
+     "cat": "血球に何が起きているか",
+     "label": "播種性血管内凝固",
+     "ok": 1,
+     "why": "貧血と血小板減少から当然挙がる。ただしPT-INR 1.1、フィブリノゲン310と凝固は保たれており、D-ダイマーの上昇も軽い。挙げたうえで外す対象である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "bleed",
+     "cat": "血球に何が起きているか",
+     "label": "どこかから出血している",
+     "ok": 0,
+     "why": "貧血の原因としては筋が通るが、血小板減少と溶血の数字を説明しない。網赤血球が上がっているのは、骨髄が壊れた赤血球を補おうとしているためである。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "renin",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "腎の細動脈が狭まり、レニン・アンジオテンシン系が歯止めなく回っている",
+     "ok": 2,
+     "why": "細い動脈に血栓ができ、内膜が厚くなり、平滑筋が増えて腎血流が落ちる。すると腎はレニンを出し、血圧が上がり、血管がさらに傷み、ずり応力で赤血球が削られる。高血圧も腎不全も血栓性微小血管症も、この一本の輪から出ている。血漿レニン活性の著明高値が、その輪を直接映している。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "htn_first",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "もともとの高血圧が放置され、腎をやられた",
+     "ok": 1,
+     "why": "挙げるべき筋である。この患者は1年2か月前に降圧薬を3剤ともやめている。しかし眼底に急性の変化がなく、自宅の血圧は100〜110で安定していた。放置された高血圧が、この2〜3日で収縮期200まで跳ね上がる経過にはなりにくい。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "anca_gn",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "ANCA関連血管炎による腎炎",
+     "ok": 1,
+     "why": "高血圧と腎不全を見たら挙げる。全身性強皮症にANCA関連腎炎が重なることもまれにある。ただし病像が違う。この患者は赤血球円柱がなく、変形赤血球も目立たない。血圧が収縮期200近くまで上がっているのも、血圧が上がらないことの多いこの病態とは合わない。ANCAも陰性である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ttp_f",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "ADAMTS13が足りず、全身に微小血栓ができている",
+     "ok": 1,
+     "why": "血栓性微小血管症を見たら、まずこれを外さなければならない。命に関わるからである。ただしPLASMICスコアは低く、ADAMTS13活性も52%だった。挙げて、根拠をもって外す。これを飛ばすと、当てた病名が当て推量と見分けられない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ic_gn",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "免疫複合体が糸球体に沈着して腎炎を起こした",
+     "ok": 1,
+     "why": "抗核抗体が高力価で補体が低いという組み合わせは、免疫複合体が消費されながら糸球体に沈着する病態を思わせる。ループス腎炎やクリオグロブリン血管炎がこの形をとる。挙げること自体は正しい。外す手がかりは、赤血球円柱がないこと、抗dsDNA・抗Smが陰性であること、そして低補体が強皮症腎クリーゼでも起こりうることである。なお、ANCA関連血管炎はこの形をとらない（免疫複合体に乏しい腎炎である）。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "myo_renal",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "筋が壊れ、その産物が腎を詰まらせた",
+     "ok": 0,
+     "why": "近位筋の筋力低下から思いつく筋だが、CKは142と正常である。尿も褐色ではない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "prerenal",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "腎に届く血液が足りない（脱水・心不全など）",
+     "ok": 0,
+     "why": "浮腫があるのに頸静脈は怒張していない。血圧は収縮期200である。腎前性で説明できる状態ではない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "obstruct",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "尿の通り道が詰まっている",
+     "ok": 0,
+     "why": "乏尿から挙がる。腎エコーで水腎症がないことを確かめれば外れる。挙げること自体は正しい手順である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ain",
+     "cat": "なぜ腎臓が悪いのか",
+     "label": "薬が腎を直接傷めた",
+     "ok": 0,
+     "why": "飲んでいるのはプレドニゾロンとファモチジンである。ファモチジンは間質性腎炎を起こしうるが、好酸球増多も発疹も発熱もない。そしてこの症例で問うべきなのは、薬が腎を傷めたかではなく、薬が別の何かの引き金を引いたかである。",
+     "ev": [
+      "nejm"
+     ]
+    }
+   ],
+   "dxs": [
+    {
+     "id": "src_dx",
+     "label": "強皮症腎クリーゼ",
+     "ok": 2,
+     "why": "全身性強皮症に、急激な高血圧と急性腎障害が重なった状態である。腎の細動脈が狭まってレニン・アンジオテンシン系が暴走し、血圧が上がり、血管内皮が傷み、赤血球が削られる。びまん皮膚硬化型のおよそ5〜20%に起こり、ACE阻害薬が使えるようになる前は1年死亡が85%に迫った。国内の発症頻度は5%以下とされ、国際調査ではびまん皮膚硬化型4.2%・限局皮膚硬化型1.1%。ACE阻害薬がある今も5年死亡は35〜50%で、軽い病気になったわけではない。厄介なのは、およそ5人に1人が全身性強皮症と診断される前に腎クリーゼを起こすことである。この患者がまさにそうだった。もう一つ厄介なのは、1割ほどが血圧の上がらない「正常血圧型」で起こることである。こちらは気づかれにくく、予後はかえって悪い。血圧が正常なら、溶血性貧血と血小板減少だけが手がかりになる。この型もまた、高用量ステロイドとの関連が報告されている。そして3か月前に始まったプレドニゾロン40mg/日が、引き金を引いている。",
+     "needs": [
+      "ssc",
+      "tma",
+      "renin"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ttp_dx",
+     "label": "血栓性血小板減少性紫斑病（TTP）",
+     "ok": 1,
+     "why": "血栓性微小血管症を見たら必ず挙げ、必ず外す病気である。向きは正しい。ただしPLASMICスコアは低く、ADAMTS13活性は52%で重症欠損がない。そして何より、この患者には血栓性微小血管症を説明する別の病気がある。ここで血漿交換に走ると、効かない治療に時間を使いながら、本当に要るACE阻害薬の開始が遅れる。",
+     "needs": [
+      "tma",
+      "ttp_f"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ahus_dx",
+     "label": "非典型溶血性尿毒症症候群",
+     "ok": 1,
+     "why": "補体がやや低いことから挙がる。筋は悪くない。ただし強皮症腎クリーゼでも低補体の報告があり、これだけでは分けられない。土台に強皮症があることのほうが、はるかに重い手がかりである。",
+     "needs": [
+      "tma",
+      "ttp_f"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "mhtn_dx",
+     "label": "悪性高血圧（高血圧緊急症）による腎障害",
+     "ok": 1,
+     "why": "収縮期200と腎不全と血栓性微小血管症。確かにこれで説明がつく形をしている。だが向きが逆である。この患者では腎が先に傷んで血圧が上がった。眼底に急性の変化がないこと、1年以上100〜110で安定していたこと、そして皮膚硬化と爪郭毛細血管の所見が、そう言っている。向きを取り違えると、ACE阻害薬でなくてもよいという結論になってしまう。",
+     "needs": [
+      "htn_first"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "anca_dx",
+     "label": "ANCA関連血管炎（顕微鏡的多発血管炎）",
+     "ok": 1,
+     "why": "高血圧と腎不全で挙げるのは正しい。全身性強皮症にまれに重なることもある。ただし病像が違う。ANCA関連腎炎なら赤血球円柱と変形赤血球が出て、血圧はむしろ上がらないことが多い。この患者は赤血球円柱がなく、変形赤血球も目立たない。蛋白尿は軽〜中等度のことが多いので、尿蛋白の量は決め手にならない。分けるのは、尿沈渣と血圧の高さ、そして血清学である。ANCAも陰性である。",
+     "needs": [
+      "anca_gn"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "lupus_dx",
+     "label": "ループス腎炎（全身性エリテマトーデス）",
+     "ok": 1,
+     "why": "抗核抗体1,280倍、C3もC4も低い、血小板4.8万、腎機能の急な悪化。この4つが揃えば、必ず挙げなければならない鑑別である。溶血性貧血も血栓性微小血管症も、ループスで起こりうる。外すのは、抗dsDNA抗体と抗Sm抗体がいずれも陰性であること、関節炎・漿膜炎・口腔内潰瘍・光線過敏がないこと、そして何より、診察で触れる皮膚の硬化と爪郭の毛細血管の所見である。低補体は強皮症腎クリーゼでも報告があり、ループスの専売ではない。",
+     "needs": [
+      "lupus_f",
+      "ic_gn"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "aps_dx",
+     "label": "抗リン脂質抗体症候群性腎症",
+     "ok": 1,
+     "why": "血栓性微小血管症と高血圧と腎障害という組み合わせは合っている。抗リン脂質抗体が陰性であることで外れる。",
+     "needs": [
+      "tma",
+      "ttp_f"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "dm_dx",
+     "label": "皮膚筋炎",
+     "ok": 0,
+     "why": "3か月前の医師が、おそらくここに立っていた。皮膚の変化と近位筋の筋力低下を束ねれば、そう見える。そして出されたプレドニゾロンが、この患者を腎クリーゼに押し出した。CKは正常で、筋炎特異的自己抗体も陰性である。診察で触れば、黒ずみではなく硬化が主であることが分かる。",
+     "needs": [
+      "myositis",
+      "myo_renal"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "dic_dx",
+     "label": "播種性血管内凝固",
+     "ok": 0,
+     "why": "貧血と血小板減少から挙がるが、PT-INR 1.1、フィブリノゲン310で凝固は保たれている。そしてDICを起こす基礎疾患が見当たらない。",
+     "needs": [
+      "dic",
+      "prerenal"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "sepsis_dx",
+     "label": "敗血症",
+     "ok": 0,
+     "why": "発熱がなく、CRPもESRも上がっていない。血液培養も陰性である。",
+     "needs": [
+      "infect",
+      "prerenal"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "adrenal_dx",
+     "label": "副腎不全",
+     "ok": 0,
+     "why": "皮膚の黒ずみと体重減少と高カリウム血症が揃えば、思いつくのは自然である。だが副腎不全なら血圧は下がる。この患者は収縮期200である。コルチゾールが低いのは、3か月のステロイドで抑えられているためにすぎない。",
+     "needs": [
+      "adrenal",
+      "prerenal"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ain_dx",
+     "label": "薬剤性間質性腎炎",
+     "ok": 0,
+     "why": "新しく始まった薬があるので挙がる。ただし発疹も発熱も好酸球増多もなく、溶血と血小板減少を説明しない。",
+     "needs": [
+      "ain"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "obs_dx",
+     "label": "尿路閉塞による腎後性腎不全",
+     "ok": 0,
+     "why": "乏尿の原因としては妥当な出発点である。腎エコーで外れる。",
+     "needs": [
+      "obstruct"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "mctd_dx",
+     "label": "混合性結合組織病",
+     "ok": 1,
+     "why": "重なり合う結合組織病を考えること自体は正しく、討論でも最後まで候補に残された。ただし今日この患者で決めるべきは病名の細かい線引きではなく、腎クリーゼが起きているという事実のほうである。",
+     "needs": [
+      "overlap",
+      "renin"
+     ],
+     "ev": [
+      "nejm"
+     ]
+    }
+   ],
+   "txcats": [
+    "主たる治療",
+    "主たる治療に添えるもの",
+    "あわせて行うこと",
+    "そのほかの選択肢"
+   ],
+   "txs": [
+    {
+     "id": "acei",
+     "w": 25,
+     "why": "ACE阻害薬を、今日のうちに始める。これが治療の要である。国内のCQ07は第一選択として推奨しており（推奨度1）、半減期が短く効き目の調整がきくカプトプリルを6.25〜12.5mgから始め、4〜8時間おきに増やしていく。下げ方にも目安があり、24時間で収縮期を20mmHg・拡張期を10mmHgずつ下げ、72時間以内に収縮期140mmHg以下にする。一気に下げない。ACE阻害薬が使えるようになって、この病気の転帰は劇的に変わった。疑った時点で始める。抗体の結果も、ADAMTS13の結果も待たない。",
+     "ev": [
+      "cq",
+      "nejm"
+     ]
+    },
+    {
+     "id": "arb",
+     "w": 0,
+     "why": "ARBを主たる治療にする。向きは合っているが、国内のCQ08はARBを第一選択としないことを提案している。有効性が立証されておらず、腎移植後にカプトプリルからARBへ切り替えて腎クリーゼを再発した報告もある。ACE阻害薬で足りないときに併用を考える薬であって、置き換える薬ではない。しかもこの患者はカリウムが6.5あり、併用すれば高カリウム血症がさらに進む。なおこの患者はもともとARBを飲んでいないので、「再開」も「増量」も成り立たない。",
+     "ev": [
+      "cq"
+     ]
+    },
+    {
+     "id": "ccb_only",
+     "w": 0,
+     "why": "Ca拮抗薬だけで血圧を下げる。血圧は下がるかもしれないが、この病気の輪を断つ薬ではない。レニン・アンジオテンシン系が歯止めなく回っているところに、その系を抑えない薬だけを当てることになる。ACE阻害薬に足りないぶんを補う薬としてなら正しい（下の併用の項目）。",
+     "ev": [
+      "cq"
+     ]
+    },
+    {
+     "id": "bb",
+     "w": -8,
+     "why": "β遮断薬を加える。この病気では避ける。末梢の動脈の攣縮を悪くしうるからである。指先にすでに潰瘍ができている患者であれば、なおさらである。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "pex",
+     "w": 0,
+     "why": "血漿交換を行う。これを「主たる治療」として、降圧より先に置いたのであれば誤りである。PLASMICスコアは4点と低く、ADAMTS13にも重症欠損はなかった。この患者の血栓性微小血管症は、血圧が下がるとともに治まっていく種類のもので、原著の患者も血漿交換をせずに血小板と溶血が回復した。ただし、やってはいけない治療ではない。国内のCQ09は、血栓性微小血管症を合併する場合には「ACE阻害薬での降圧に加えて」血漿交換を行うことを提案している（推奨度2）。順番の問題である。要はACE阻害薬が先で、血漿交換はそのうえで考える手だということ。",
+     "ev": [
+      "cq",
+      "nejm"
+     ]
+    },
+    {
+     "id": "steroid_up",
+     "w": -12,
+     "why": "ステロイドを増やす。最も踏んではいけない一手である。国内のCQ04は、ステロイド投与が発症の危険因子であることを推奨度1・エビデンスレベルAで述べている。6か月以内にプレドニゾロン換算15mg/日以上を飲んでいた患者では36%が発症し、対照群の12%に対してオッズ比4.37。可能なら10mg/日以下に抑えることが勧められている。この患者は3か月前から40mg/日を飲み、減らしたところで腎クリーゼを起こした。引き金をもう一度引くことになる。",
+     "ev": [
+      "cq"
+     ]
+    },
+    {
+     "id": "nitro",
+     "w": 0,
+     "why": "降圧薬の点滴だけで、速やかに血圧を下げる。数字は下がるが、この病気で腎を救うのはACE阻害薬である。降圧薬なら何でもよいわけではない。なお、点滴で補助するならニカルジピンを使う。ニトロプルシドは腎不全でシアン・チオシアンがたまる懸念があり、国内での適応も手術時の低血圧維持と異常高血圧の処置に限られる。",
+     "ev": [
+      "cq"
+     ]
+    },
+    {
+     "id": "hyperk",
+     "w": 12,
+     "why": "高カリウム血症に手を打つ。カリウム6.5で、心電図にはすでにテント状T波が出ている。心電図モニターをつけ、グルコース・インスリン療法で細胞内に移し、陽イオン交換樹脂で体から抜く。心電図の変化が進むようなら、膜を守るためにグルコン酸カルシウムを使う。これからACE阻害薬を入れるので、カリウムはさらに上がりうる。治療の要であるACE阻害薬を安心して増やしていくために、先に手当てしておく。下がらなければ透析である。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ccb_add",
+     "w": 6,
+     "why": "ACE阻害薬で足りないぶんを、Ca拮抗薬の併用で補う。国内のCQ09は、ACE阻害薬単独で降圧が得られない場合、まずCa拮抗薬の併用を考えることを提案している（推奨度2）。原著の患者もアムロジピンを併用して降圧を達成した。長時間作用型のジヒドロピリジン系は、指先の血管攣縮にも都合がよい。",
+     "ev": [
+      "cq",
+      "nejm"
+     ]
+    },
+    {
+     "id": "diuretic",
+     "w": 4,
+     "why": "浮腫と胸水に対して、ループ利尿薬を静注する。下腿に圧痕を残す浮腫があり、右に胸水があり、NT-proBNPも上がっている。水を引くこと自体は要る。ただし、この病気の高血圧は体液量が多いから起きているのではなく、レニン・アンジオテンシン系が回っているから起きている。引きすぎれば腎血流が減り、その系をさらに刺激する。降圧の主役を利尿薬に任せてはいけない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "dialysis",
+     "w": 8,
+     "why": "乏尿・高カリウム血症・尿毒症に対して、透析を導入する。この病気ではおよそ半数が急性期に透析を要する。そして透析になった患者の半数以上が、のちに腎機能を取り戻して透析を離れる。多くは3〜18か月、ときに2年かかる。だから、ここで諦める判断をしない。透析を始めてもACE阻害薬は続ける。ただし膜の選択に注意が要る。国内のCQ10は、ACE阻害薬の内服中にAN69膜を使うとアナフィラキシー様症状を起こすため禁忌であるとしている。ACE阻害薬を続けられる膜を選ぶ。",
+     "ev": [
+      "cq",
+      "nejm"
+     ]
+    },
+    {
+     "id": "steroid_down",
+     "w": 8,
+     "why": "プレドニゾロンを減らし、やめる方向へ向ける。引き金を引いたものを、引いたまま治療を始めない。急にやめれば副腎不全を招くので、減らし方は慎重に決める。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "mmf",
+     "w": 2,
+     "why": "土台の強皮症に対して、ミコフェノール酸モフェチルを始める。向きは正しいが、今日始める薬ではない。国内で承認されている効能は「強皮症に伴う間質性肺疾患の増悪抑制、改善」であり、皮膚硬化は含まれない。そしてこの患者は、間質性肺疾患があるかどうかまだ決まっていない（胸部CTの所見は溢水でも説明がつく）。血小板が4.8万まで減っている急性期でもある。腎クリーゼを乗り切り、水を引いて、高分解能CTと呼吸機能で評価し直してから考える。",
+     "ev": [
+      "hoken",
+      "nejm"
+     ]
+    },
+    {
+     "id": "admit",
+     "w": 10,
+     "why": "入院させる。収縮期200、クレアチニン3.6、カリウム6.5、血小板4.8万。ACE阻害薬を増やしながら血圧と腎機能を追う必要があり、透析の準備も要る。外来で診られる状態ではない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "bp_watch",
+     "w": 6,
+     "why": "血圧を頻回に測り、下げ方を調整する。一気に下げれば腎血流がさらに落ちる。半減期の短いACE阻害薬から入るのは、このためである。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "trop_serial",
+     "w": 5,
+     "why": "トロポニンとNT-proBNPを連続して測り、心電図と心エコーを繰り返す。トロポニンの上昇が高血圧緊急症と腎障害によるものか、強皮症そのものの心筋炎かを分ける。疑いが残れば心臓MRIを考える。全身性強皮症でのトロポニン上昇は、心臓死のリスク上昇と結びついている。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ild_screen",
+     "w": 4,
+     "why": "間質性肺疾患と肺高血圧のスクリーニングを組む。高分解能胸部CTと、スパイロメトリー・肺気量・肺拡散能の肺機能検査。この患者はびまん型・高齢発症・男性と、間質性肺疾患のリスクが揃っている。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "digit",
+     "w": 4,
+     "why": "指尖潰瘍に対して、長時間作用型のジヒドロピリジン系Ca拮抗薬と、血圧が保てるならホスホジエステラーゼ阻害薬を加える。あわせて保温を指導する。体幹と指先を冷やさないこと、寒いところを避けること。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "cancer",
+     "w": 3,
+     "why": "年齢に応じたがん検診を組む。全身性強皮症は癌のリスクが高い。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "acei_stop",
+     "w": -10,
+     "why": "ACE阻害薬を始めたあと、クレアチニンが上がったので中止する。この病気では、腎機能が一時的に悪化しても続ける。中止はしばしば取り返しがつかない。透析が要るようになっても、ACE阻害薬は続けたまま回復を待つ。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "renal_bx_tx",
+     "w": -5,
+     "why": "腎生検の結果を見てから治療を決める。所見は典型的ではあるが特異的ではなく、ほかの血栓性微小血管症と区別できない。そして今日の高血圧と血小板減少は、生検の相対禁忌である。何より、待つあいだに腎が失われる。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "ecu",
+     "w": 0,
+     "why": "エクリズマブを使う。補体が介在する例や難治例で有望との報告があるが、まだ研究段階である。血圧を下げることで血栓性微小血管症が治まるなら、そこまでは要らない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "acei_proph",
+     "w": -4,
+     "why": "腎クリーゼを起こす前の強皮症患者に、予防としてACE阻害薬を出しておく。予防投与は発症の認識を遅らせるうえ、発症リスクの上昇と結びついている。ARBとCa拮抗薬では、そうしたリスク上昇は示されていない。",
+     "ev": [
+      "nejm"
+     ]
+    },
+    {
+     "id": "home",
+     "w": -14,
+     "why": "降圧薬を処方して帰し、来週また診る。この患者の腎臓は、来週まで待てない。",
+     "ev": [
+      "nejm"
+     ]
+    }
+   ],
+   "txmeta": {
+    "acei": [
+     "主たる治療",
+     "ACE阻害薬（カプトプリル）を今日から始める"
+    ],
+    "arb": [
+     "主たる治療",
+     "ARBを主たる治療にする"
+    ],
+    "ccb_only": [
+     "主たる治療",
+     "Ca拮抗薬だけで下げる"
+    ],
+    "bb": [
+     "主たる治療",
+     "β遮断薬を加える"
+    ],
+    "pex": [
+     "主たる治療に添えるもの",
+     "血漿交換を行う"
+    ],
+    "steroid_up": [
+     "主たる治療",
+     "ステロイドを増やす"
+    ],
+    "nitro": [
+     "主たる治療",
+     "降圧薬の点滴だけで速やかに下げる"
+    ],
+    "hyperk": [
+     "主たる治療に添えるもの",
+     "高カリウム血症の緊急治療を行う"
+    ],
+    "ccb_add": [
+     "主たる治療に添えるもの",
+     "Ca拮抗薬を併用して降圧を補う"
+    ],
+    "diuretic": [
+     "主たる治療に添えるもの",
+     "ループ利尿薬で水を引く"
+    ],
+    "dialysis": [
+     "主たる治療に添えるもの",
+     "透析を導入する"
+    ],
+    "steroid_down": [
+     "主たる治療に添えるもの",
+     "プレドニゾロンを減らす"
+    ],
+    "mmf": [
+     "主たる治療に添えるもの",
+     "ミコフェノール酸モフェチルを始める"
+    ],
+    "admit": [
+     "あわせて行うこと",
+     "入院させる"
+    ],
+    "bp_watch": [
+     "あわせて行うこと",
+     "血圧を頻回に測り、下げ方を調整する"
+    ],
+    "trop_serial": [
+     "あわせて行うこと",
+     "トロポニン・心電図・心エコーを繰り返す"
+    ],
+    "ild_screen": [
+     "あわせて行うこと",
+     "間質性肺疾患と肺高血圧を調べる"
+    ],
+    "digit": [
+     "あわせて行うこと",
+     "指尖潰瘍の治療と保温指導"
+    ],
+    "cancer": [
+     "あわせて行うこと",
+     "年齢に応じたがん検診"
+    ],
+    "acei_stop": [
+     "そのほかの選択肢",
+     "腎機能が悪化したらACE阻害薬を中止する"
+    ],
+    "renal_bx_tx": [
+     "そのほかの選択肢",
+     "腎生検の結果を見てから決める"
+    ],
+    "ecu": [
+     "そのほかの選択肢",
+     "エクリズマブを使う"
+    ],
+    "acei_proph": [
+     "そのほかの選択肢",
+     "予防的にACE阻害薬を出しておく"
+    ],
+    "home": [
+     "そのほかの選択肢",
+     "処方して帰し、来週診る"
+    ]
+   },
+   "hxmust": [
+    "hx_steroid",
+    "ex_skin",
+    "ex_vital"
+   ],
+   "txmust": [
+    "steroid_down",
+    "hyperk"
+   ],
+   "must": [
+    "smear",
+    "plasmic",
+    "adamts13"
+   ],
+   "mainbest": "acei",
+   "caps": {
+    "hx": 20,
+    "tests": 20,
+    "fr": 15,
+    "dx": 20,
+    "tx": 25
+   },
+   "tcost": 1,
+   "ends": {
+    "best": [
+     "強皮症腎クリーゼにたどり着き、今日のうちにACE阻害薬を始められた",
+     "ok"
+    ],
+    "good": [
+     "診断は合っていた。詰めの甘いところが残った",
+     "mid"
+    ],
+    "near_ok": [
+     "方向は合っていたが、病名を置くところがずれた",
+     "mid"
+    ],
+    "near": [
+     "方向は合っていたが、そこで止まった",
+     "mid"
+    ],
+    "missed_risk": [
+     "病名は合っていたが、引き金と土台を自分の手で確かめていなかった",
+     "ng"
+    ],
+    "unsafe": [
+     "診断と治療は合っていたが、ほかを外すための検査を飛ばした",
+     "mid"
+    ],
+    "missed_tx": [
+     "診断は合っていたが、今日打つべき手当てが抜けていた",
+     "mid"
+    ],
+    "frame": [
+     "見立ての枠から正解が外れ、鑑別として挙がらなかった",
+     "ng"
+    ],
+    "wide": [
+     "正解には届いたが、見立てが広がりすぎた",
+     "mid"
+    ],
+    "miss": [
+     "診断が誤っていた",
+     "ng"
+    ],
+    "danger": [
+     "治療の組み立てが危ない",
+     "ng"
+    ],
+    "notreat": [
+     "診断までは行ったが、治療を決めなかった",
+     "ng"
+    ],
+    "waitmild": [
+     "待つ判断をした。この患者では、待つあいだに進むものがあった",
+     "mid"
+    ],
+    "waited": [
+     "待っているあいだに、患者の腎臓は戻らないところへ進んだ",
+     "ng"
+    ]
+   },
+   "reasonsrc": "nejm",
+   "reason": [
+    {
+     "label": "まず、土台にある病気を決める",
+     "text": "壇上の医師は、まず情報を束ねることから始めている。人が一度に扱える情報は4つから7つほどで、症例の情報は数百ある。だから一つずつ考えるのではなく、名前のつく塊にまとめて、扱える数まで減らす。最初の塊は、受診する前からあったものである。皮膚の黒ずみ、近位筋の筋力低下、そして診察で触れた皮膚硬化と指尖潰瘍。ここで医師は、束ね方そのものに注意を向けている。「黒ずみと筋力低下」だけを束ねれば皮膚筋炎などの炎症性筋疾患に行き着く。束ね方しだいで、同じ患者がそちらへ流れていく。現にこの患者は3か月前にプレドニゾロン40mg/日を処方されている。だが今日の診察で目立つのは黒ずみではなく、皮膚硬化・指尖潰瘍・爪郭毛細血管の脱落だった。この組み合わせは強皮症を強く示す。医師はこれを「可能性のひとつ」ではなく「この症例の土台」として扱うと宣言している。診断がまだついていないにもかかわらず、である。",
+     "frames": [
+      "ssc",
+      "myositis"
+     ],
+     "tests": []
+    },
+    {
+     "label": "次に、血球に何が起きているかを決める",
+     "text": "2つ目の塊は、体のなかで今まさに進んでいる仕組みのほうを向いている。ハプトグロビンが測定感度以下まで落ち、LDHが上がり、貧血がある。溶血である。そして医師は、ここで末梢血塗抹が決定的に重要だと言い、自分で塗抹を見たときに何を探したかを明かしている——破砕赤血球である。破砕赤血球があれば微小血管障害性溶血性貧血となり、血小板減少が加われば血栓性微小血管症となる。その原因は広い。一次性（TTP、溶血性尿毒症症候群）、血液の病気（DIC）、全身の病気（敗血症や心内膜炎などの感染、癌、重症高血圧、自己免疫疾患）。命に関わるTTPは慎重に検討するが、PLASMICスコアは低い。そのうえで医師はこう付け加える——この患者には強皮症がある。血栓性微小血管症を説明する、別の筋がすでに立っている。",
+     "frames": [
+      "tma",
+      "ttp_f",
+      "dic"
+     ],
+     "tests": []
+    },
+    {
+     "label": "最後に、受診にいたった症候群を置く",
+     "text": "3つ目の塊は、今日この患者を病院に来させたものである。収縮期200を超える高血圧と、腎不全。医師はまず、どちらが先かという問いを立てている。もし高血圧が先で、放置された悪性高血圧が血栓性微小血管症を起こしたのなら、腎動脈狭窄のような二次性高血圧を調べる価値がある。原著の患者では眼底が診られておらず、医師は「見ていれば参考になっただろう」と述べている（この教材では、外来で診る症例として眼底の所見を加えてある）。だが医師は、逆の向きのほうがありそうだと考える。腎を直接侵す何かがあって、その結果として血圧が上がっている。自己免疫が土台なら、抗リン脂質抗体症候群性腎症、ANCA関連血管炎、そして強皮症腎クリーゼが候補に並ぶ。強皮症と血栓性微小血管症という文脈のなかで、最後のものがひときわ際立つ。",
+     "frames": [
+      "renin",
+      "htn_first",
+      "anca_gn"
+     ],
+     "tests": []
+    },
+    {
+     "label": "3つを重ね合わせる",
+     "text": "ここで医師は、3つの塊を一文に畳み直している。高血圧の既往があり（3剤を14か月前に中止している）、新たに強皮症と分かった高齢男性が、プレドニゾロンを使ったあとに血栓性微小血管症・急性腎障害・高血圧緊急症を呈した。こう並べ直したとき、この患者は強皮症腎クリーゼという病像の型にそのまま重なる。数百の情報を順に検討して答えが出たのではない。3つに束ね、束ねたものを一文に置き直したときに、答えのほうが形を現した。この一文への畳み直しは problem representation と呼ばれ、鑑別を並べることより前に来る作業である。次に自分が症例を担当したとき、検査を眺める前に、「どんな人が、何をしたあとに、どういう組み合わせの異常を呈したのか」を声に出して一文にしてみるとよい。一文にできないうちは、まだ束ね切れていない。",
+     "frames": [
+      "ssc",
+      "tma",
+      "renin"
+     ],
+     "tests": []
+    },
+    {
+     "label": "腎生検には行かない、と決める",
+     "text": "診断の筋が通ったところで、医師は生検をするかどうかを考えている。強皮症腎クリーゼの腎には、内膜の増生と玉ねぎの皮のような同心円状の線維化という特徴的な所見が出る。しかしそれは特徴的であって、特異的ではない。ほかの血栓性微小血管症でも同じ像になる。そして生検そのものに出血の危険があり、この患者の重症高血圧と血小板減少は、いずれも相対禁忌にあたる。医師の結論は明快である——疑いが十分に高いので臨床的に診断し、生検は行わない。検査を足せば確からしさが増すとは限らない、という判断である。増えないと見極めることも、診断の一部になる。",
+     "frames": [],
+     "tests": [
+      "renal_bx"
+     ]
+    },
+    {
+     "label": "説明しきれないものを、説明しきれないまま残す",
+     "text": "最後に医師は、この診断で説明がつかないものを並べて討論を終えている。14か月前、3剤をやめたのになぜ血圧が正常化したのか（強皮症による自律神経障害が寄与したかもしれない、と後で触れられる）。浮腫があるのに頸静脈が上がっていないのはなぜか。皮膚の黒ずみと体重減少から副腎不全を考えたくなるが、副腎不全なら血圧は下がるはずで、この患者は高血圧である。トロポニンが上がっているのは需要虚血か、自己免疫による心筋炎か。肺動脈が太いのは肺高血圧ではないか。ステロイドで改善した筋力低下は、筋炎の重なりではないか。そのうえで医師は、抗核抗体、抗Scl-70抗体、抗RNAポリメラーゼIII抗体、筋炎に関する自己抗体を提出することを提案して討論を終えている。治療を始めるのに結果は待たないが、土台の輪郭を描くためには測る、という順番である。答えを出さずに問いとして残すこの最後の一節が、診断がついたあとに何を追い続けるかを決めている。",
+     "frames": [],
+     "tests": [
+      "scl70",
+      "myositis"
+     ]
+    }
+   ],
+   "tail": "この患者は、3か月前に一度、医療に触れている。\n\nそのとき下されたのは診断ではなかった。「原因ははっきりしないが」と言われて、プレドニゾロン40mg/日が始まった。階段は少し楽になった。だから、その処方は効いたように見えた。\n\n強皮症腎クリーゼの危険因子は、はっきりしている。びまん皮膚硬化型であること、とくに皮膚硬化が急速に進んでいること。全身性強皮症の発症から5年以内であること。抗RNAポリメラーゼIII抗体を持っていること。そして——直近6か月のあいだに、プレドニゾロンを1日15mg以上使っていること。\n\nこの患者は40mgを3か月飲んでいた。減量した週に、指先に潰瘍ができた。\n\n診断がつかないまま出されたステロイドが、診断のつかなかった病気の最も重い合併症を呼んだ。順番にすると、そうなる。\n\nもうひとつ、この症例が問うているものがある。診断にたどり着いた人のほうが踏みやすい罠である。\n\nACE阻害薬を始めると、クレアチニンはしばしばさらに上がる。腎血流が落ちている腎臓から、アンジオテンシンIIの作用を取り去るのだから、当然である。ここで手を引きたくなる。腎機能が悪化したのだから薬が悪いのだろう、と。\n\nだが、この病気では続ける。透析が要るようになっても続ける。急性期に透析を要する患者はおよそ半数いて、そのうちの半数以上が、3か月から18か月、ときに2年をかけて腎機能を取り戻し、透析を離れる。だから腎移植も、透析を始めてから少なくとも6か月から18か月は見送られる。\n\n薬を始めた翌日の採血は、しばしば悪くなる。その数字を見て止めるか続けるかは、検査値ではなく、何が起きているかを理解しているかどうかで決まる。",
+   "refs": {
+    "nejm": {
+     "name": "NEJM症例検討会 Case 36-2026（N Engl J Med 2026;395:2462-2471）",
+     "year": 2026,
+     "url": "https://www.nejm.org/doi/full/10.1056/NEJMcpc2603187",
+     "check": "症例提示、鑑別の討論（情報を束ねる方法、基質・病態・症候群の3段、problem representation、腎生検を行わない判断、未解決の問い）、治療の討論（頻度、ACE阻害薬前の予後、診断前発症の割合、血圧の基準、尿所見とMAHAの頻度、ADAMTS13と補体の実測値、腎生検の組織像と非特異性、カプトプリルを選ぶ理由、予防投与とβ遮断薬、補助療法、透析と腎機能回復の見込み、5年死亡、移植の時期）、血清学と最終的な治療（抗核抗体・抗Scl-70、ミコフェノール酸モフェチル、指尖潰瘍の治療、トロポニンの解釈、ILD・肺高血圧・癌のスクリーニング）、最終診断を原文で確認した。このアプリに載せたのは読んだうえで自分の言葉に直した要約で、原文の転記はしていない。原題は Case 36-2026: A 70-Year-Old Man with Hypertension and Acute Kidney Injury（Case Records of the Massachusetts General Hospital）。年齢・経過・検査値は教材用に作り直してある。レイノー現象、眼底、培養、抗リン脂質抗体、コルチゾール、レニン、心エコー、CRP・ESRの各所見は原著にはなく、外来で診る症例として組み立てるために加えた。"
+    },
+    "cq": {
+     "name": "全身性強皮症 診療ガイドライン改訂に向けたCQ案（強皮症腎クリーゼ CQ01〜11）",
+     "year": 2023,
+     "url": "https://mhlw-grants.niph.go.jp/system/files/report_pdf/202211005A-buntan3.pdf",
+     "check": "厚生労働科学研究費補助金 難治性疾患政策研究事業 令和4年度分担研究報告書。CQ01（ANCA関連糸球体腎炎・薬剤性腎障害との鑑別を推奨、推奨度1B。国内の発症頻度は5%以下、国際調査でびまん型4.2%・限局型1.1%。MPO-ANCA陽性腎障害の合併は0.2〜6%）、CQ02（危険因子：抗RNAポリメラーゼIII抗体、蛋白尿、新規高血圧、新規心膜炎。ほかに新規の貧血・血小板減少、心嚢液、腱摩擦音）、CQ03（予防投与は行わない、推奨度3。ACE阻害薬はむしろ発症リスクを上げる）、CQ04（ステロイドは危険因子、推奨度1A。PSL換算15mg/日以上を6か月以上で36%対12%、オッズ比4.37）、CQ06（重症度は治療開始時のCr・eGFR。Cr 3.0mg/dL以下・心不全徴候なし・3日以内の血圧正常化が予後良好の条件）、CQ07（ACE阻害薬が第一選択、推奨度1A。カプトプリル6.25〜12.5mgから開始し4〜8時間おきに増量、24時間で収縮期20・拡張期10mmHgずつ下げ、72時間以内に収縮期140mmHg以下）、CQ08（ARBは第一選択にしない、推奨度3。ACE阻害薬で不十分なら併用は考慮しうるが、高カリウム血症・血管浮腫・腎障害に注意）、CQ09（ACE阻害薬で降圧が足りなければCa拮抗薬、次いでARBの併用を提案、推奨度2B。TMAを合併する場合はACE阻害薬での降圧に加えて血漿交換を行うことを提案）、CQ10（急速に腎不全へ至る例に血液透析を推奨、推奨度1A。透析導入後もACE阻害薬は継続するが、AN69膜はACE阻害薬内服時にアナフィラキシー様症状を起こすため禁忌）、CQ11（透析後の腎移植を提案、推奨度2B）を原文で確認した。"
+    },
+    "hoken": {
+     "name": "ミコフェノール酸モフェチルの公知申請への該当性に係る報告書",
+     "year": 2024,
+     "url": "https://www.mhlw.go.jp/content/11120000/001204809.pdf",
+     "check": "医療上の必要性の高い未承認薬・適応外薬検討会議（要望番号 IV-40）。承認された効能・効果が「強皮症に伴う間質性肺疾患の増悪抑制、改善」であり、皮膚硬化は含まれないこと、用法・用量が1回250〜1,000mgを1日2回12時間ごと食後経口投与（1日3,000mgを上限）であることを原文で確認した。"
+    }
+   },
+   "hxmax": 171,
+   "tmax": 163,
+   "fmax": 14,
+   "txmax": 57,
+   "verified": null
   }
  ]
 }

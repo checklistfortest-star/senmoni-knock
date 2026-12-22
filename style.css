@@ -20,6 +20,12 @@ p{margin:0 0 12px}.sub{color:var(--sub);font-size:14px}.loading{padding:40px 0;t
 .btn{display:block;width:100%;min-height:52px;border:0;border-radius:10px;background:var(--main);color:var(--on);font-weight:600;font-size:17px;padding:10px 16px}
 .btn:disabled{background:var(--line);color:var(--sub);cursor:default}
 .btn.ghost{background:var(--card);color:var(--main);border:1px solid var(--line);font-size:16px}
+/* 討論者の推論の筋道。段が進むことが目で分かるようにする */
+ol.reason{margin:0;padding-left:1.4em}
+ol.reason>li{margin:0 0 1.1em}
+ol.reason>li::marker{color:#4a7c71;font-weight:700}
+ol.reason p{margin:.3em 0 0}
+
 /* 戻せない操作。押す前に色で気づけるようにする */
 .btn.ghost.danger{color:#b3261e;border-color:#e6c9c6}
 .start{margin-top:24px}.start+.sub{margin-top:8px}
