@@ -67,11 +67,15 @@ function opdScore(c,s){
   const fmiss=c.frames.filter(x=>x.ok>0&&!fsel.includes(x.id));
   // この症例で外せない見立て。落とせば、診断が合っていても結末が変わる。
   const fmustmiss=(c.fmust||[]).filter(i=>!fsel.includes(i));
-  // 鑑別の数を見ながら括りを総当たりできないよう、戻った回数にも小さな代償を置く。
+  // 鑑別の数を見ながら括りを総当たりできないよう、戻った回数にも代償を置く。
+  // 大枠と鑑別の画面には、括りの見出しと病名そのものが並ぶ。
+  // 戻って選び直せるなら、一度覗いてから答えを合わせられてしまう。
+  // 代償は大枠の持ち点ではなく合計から直に引く。持ち点から引くと下限0で消える。
   const frback=opd&&opd.h?(opd.h.frback||0)+(opd.h.reopened||0)+(opd.h.tback||0):0;
+  const backcost=frback*3;
   const cap=c.caps||{hx:20,tests:20,fr:15,dx:20,tx:25};
   const a=pt(hw,c.hxmax,cap.hx),
-        f=pt(fw-fwrong*(c.fcost||0)-frback,c.fmax,cap.fr),
+        f=pt(fw-fwrong*(c.fcost||0),c.fmax,cap.fr),
         d=dx?dx.ok===2?cap.dx:dx.ok===1?Math.round(cap.dx/2):0:0;
   // 「これを測らなければ判断できない」検査を落としていれば、ほかを何本出していても
   // 検査の段階は半分までしか認めない。本数ではなく、要るものを押さえたかで決まる。
@@ -82,12 +86,13 @@ function opdScore(c,s){
   if(safety.length)b=Math.min(b,Math.round(cap.tests/2));
   // 寛解導入がない、または主たる治療を2つ以上選んだ経過は、添え物がどれだけ揃っていても治療としては立たない。
   const e=mains.length===1?Math.round(pt(xw,c.txmax,cap.tx)*k):Math.min(4,Math.round(pt(xw,c.txmax,cap.tx)*k));
-  return{hx:a,tests:b,fr:f,dx:d,tx:e,total:a+b+f+d+e,hw,tp,tn,tcore,textra,xw,k,
+  return{hx:a,tests:b,fr:f,dx:d,tx:e,total:Math.max(0,a+b+f+d+e-backcost),
+         hw,tp,tn,tcore,textra,xw,k,backcost,
          fw,fwrong,fmiss,fsel,fmustmiss,mains,bad,safety,waited,waitmild,frback,ok:dx?dx.ok:null};
 }
 // 結末に見合う上限を合計点にかける。
 // 患者が昏睡型の肝不全へ進んだ診療に90点台をつけるのは、点のつけ方のほうが間違っている。
-const OPDLIM={unsafe:75, wide:80, waitmild:78, near:70, near_ok:80, good:90, missed_tx:72};
+const OPDLIM={unsafe:75, wide:80, waitmild:85, near:70, near_ok:80, good:90, missed_tx:72};
 function opdFinal(c,s){
   const g=opdScore(c,s),end=opdEnd(c,s),grade=(c.ends[end]||[])[1];
   const lim=grade==="ng"?60:grade==="mid"?(OPDLIM[end]||85):100;
@@ -104,7 +109,6 @@ function opdEnd(c,s){
   // 寛解導入を欠く／矛盾する方針を同時に指示する／適応のない治療を混ぜる、はいずれも患者が害を受ける。
   // 待った結果すでに失われたものがあるなら、そのあと何を選んでも取り返せない。
   // 診断を外したかどうかより先に、ここを伝える。
-  if(g.waited.length)return "waited";
   if(g.mains.length===0)return "notreat";
   if(g.mains.length>1||g.bad.length)return "danger";
   // 免疫抑制を始める前の確認を飛ばした経過は、たとえ点が高くても最上位にしない。
@@ -321,7 +325,10 @@ function opdReview(){
   // 問われるのは「待つ間に不可逆な変化が起きるか」を読めたかどうかである。
   const waitsel=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.wait);
   const badt=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.w<0&&!x.wait);
-  const dull=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=0&&x.w<=3);
+  // free は「出しても損にならない」検査。採点でも textra から外してあるので、
+  // ここで減点として並べると、取られていない点を取られたように見える。別の括りにする。
+  const dull=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&!x.free&&x.w>=0&&x.w<=3);
+  const freet=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.free);
   const extra=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&!x.core&&!x.wait&&x.w>=4);
   // 診療中に見た画像。読み方と出典は、ここで初めて開く。
   const shot=s.tests.map(i=>opdById(c,"tests",i)).filter(x=>x&&x.img);
@@ -354,7 +361,7 @@ function opdReview(){
   const row=(n,v,m,note)=>`<tr><th>${n}${note?`<br><span class="sub">${note}</span>`:""}</th><td class="num">${v} / ${m}</td></tr>`;
   $.innerHTML=`<h1>振り返り</h1>
   <p class="verdict ${kind}">${esc(head)}</p>
-  <table class="sheet"><tbody>${row("問診と診察",g.hx,cap.hx,`落とせない項目 ${g.hw} / ${c.hxmax} 点ぶん`)}${row("検査",g.tests,cap.tests,`落とせない検査 ${g.tcore} / ${c.tmax} 点ぶん${g.tn?`、不要な検査と出しすぎで ${g.tn} 点`:""}`)}${row("大枠",g.fr,cap.fr,`当てはまる括り ${g.fw} / ${c.fmax} 点ぶん${g.fwrong?`、当てはまらない括り ${g.fwrong}個で −${g.fwrong*(c.fcost||0)}`:""}${g.frback?`、立て直し ${g.frback}回で −${g.frback}`:""}`)}${row("診断",g.dx,cap.dx,dx?dx.ok===2?"正しい":dx.ok===1?"方向は合っている":"誤り":"選んでいない")}${row("治療",g.tx,cap.tx,g.mains.length!==1?`主たる治療を${g.mains.length?"2つ以上選んだ":"1つも選んでいない"}ので、添えた手がどれだけ揃っていても上限まで`:`${Math.min(g.xw,c.txmax)} / ${c.txmax} 点ぶん${g.xw>c.txmax?`（添えるもので +${g.xw-c.txmax}、上限まで）`:""}${g.k<1?`、診断が${g.ok===1?"的を外した":"誤っていた"}ので ${Math.round(g.k*100)}% まで`:""}`)}
+  <table class="sheet"><tbody>${row("問診と診察",g.hx,cap.hx,`落とせない項目 ${g.hw} / ${c.hxmax} 点ぶん`)}${row("検査",g.tests,cap.tests,`落とせない検査 ${g.tcore} / ${c.tmax} 点ぶん${g.tn?`、不要な検査と出しすぎで ${g.tn} 点`:""}`)}${row("大枠",g.fr,cap.fr,`当てはまる括り ${g.fw} / ${c.fmax} 点ぶん${g.fwrong?`、当てはまらない括り ${g.fwrong}個で −${g.fwrong*(c.fcost||0)}`:""}`)}${row("診断",g.dx,cap.dx,dx?dx.ok===2?"正しい":dx.ok===1?"方向は合っている":"誤り":"選んでいない")}${row("治療",g.tx,cap.tx,g.mains.length!==1?`主たる治療を${g.mains.length?"2つ以上選んだ":"1つも選んでいない"}ので、添えた手がどれだけ揃っていても上限まで`:`${Math.min(g.xw,c.txmax)} / ${c.txmax} 点ぶん${g.xw>c.txmax?`（添えるもので +${g.xw-c.txmax}、上限まで）`:""}${g.k<1?`、診断が${g.ok===1?"的を外した":"誤っていた"}ので ${Math.round(g.k*100)}% まで`:""}`)}
   <tr class="total"><th>合計${g.capped?`<br><span class="sub">結末に合わせて上限をかけています（内訳の合計は${g.raw}）</span>`:""}</th><td class="num">${g.total} / 100</td></tr></tbody></table>
   <p class="sub">検査は${s.rounds.length===1?"1回で":`${s.rounds.length}回に分けて`}提出しました${s.rounds.length>2?"（回数が増えるほど、患者は再診と採血を重ねることになります）":""}。${opd.h.reopened?`検査を出したあとで${opd.h.reopened}回、問診に戻りました。先に聞いておけた内容がないか確かめてください。`:""}</p>
 
@@ -367,7 +374,7 @@ function opdReview(){
   <p class="sub">ここから下の説明は、この患者に実際にあったことを書いています。あなたが出していない検査の所見も含みます。見ていないものが出てきたら、それは「出していれば見えたもの」です。</p>
   ${frgot.length?`<h3>束ねられたもの</h3><ul>${frgot.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.why)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
   ${fclash.length?`<p class="note">同時には成り立たない括りを、両方選んでいます：${fclash.map(([x,y])=>`「${esc(opdById(c,"frames",x).label)}」と「${esc(opdById(c,"frames",y).label)}」`).join("、")}。どちらかに決めないかぎり、次の一手は決まりません。</p>`:""}
-  ${g.frback?`<p class="sub">見立てを${g.frback}回、立て直しました（そのぶん大枠の点を引いています）。</p>`:""}
+  ${g.frback?`<p class="sub">見立てを${g.frback}回、立て直しました（合計から −${g.backcost}点）。大枠と鑑別の画面には答えの候補が並ぶので、覗いてから戻る形には代償を置いています。</p>`:""}
   ${(c.hxmust||[]).filter(i=>!opd.s.hx.includes(i)).length?`<p class="note">この症例で外せない問診・診察は「${(c.hxmust||[]).filter(i=>!opd.s.hx.includes(i)).map(i=>esc(opdById(c,"hx",i).label)).join("」「")}」でした。
   検査や画像が同じ答えに届くことはあります。それでも、自分の手で確かめていないものは、確かめたことになりません。</p>`:""}
   ${g.fmustmiss.length?`<p class="note">この症例で外せない見立ては「${g.fmustmiss.map(i=>esc(opdById(c,"frames",i).label)).join("」「")}」でした。
@@ -420,6 +427,7 @@ function opdReview(){
   ${dull.length?`<h3>誤りではないが、この場面の決め手にはならなかったもの（${-dull.length*(c.tcost||0)}点）</h3>
   <p class="sub">外来では、1つ出すごとに費用と時間と、偽陽性を追いかける手間がかかります。だから「害がないなら出しておく」は、それ自体が判断の甘さになります。</p>
   <ul>${dull.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
+  ${freet.length?`<h3>出しても損にならなかった検査（減点していません）</h3><p class="sub">この筋を追うなら調べる価値がある検査、あるいは確かめるだけで新しいことは分からない検査です。出したこと自体は責めません。ただし、なぜ出したのかは言えるようにしておきます。</p><ul>${freet.map(x=>`<li><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
   ${extra.length?`<h3>役に立った補助の検査（費用はかけていません）</h3><p class="sub">落とせない検査ではありませんが、鑑別を外すのに実際に働いた検査です。考えて足した検査に罰は与えていません。</p><ul>${extra.map(x=>`<li class="g"><strong>${esc(x.label)}</strong>：${esc(x.note)}${ev(x.ev)}</li>`).join("")}</ul>`:""}
 
   <h2>治療</h2>
